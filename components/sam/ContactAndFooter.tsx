@@ -61,9 +61,23 @@ export function ContactSection({
           website
         })
       });
-      const result = (await response.json()) as { ok?: boolean; error?: string };
-      if (!response.ok || !result.ok) {
-        throw new Error(result.error ?? "Unable to submit your enquiry.");
+      const result: unknown = await response.json().catch(() => null);
+      const serverError =
+        typeof result === "object" &&
+        result !== null &&
+        "error" in result &&
+        typeof result.error === "string"
+          ? result.error
+          : null;
+      const succeeded =
+        typeof result === "object" &&
+        result !== null &&
+        "ok" in result &&
+        result.ok === true;
+      if (!response.ok || !succeeded) {
+        throw new Error(
+          serverError ?? "The enquiry service is temporarily unavailable. Please try again later."
+        );
       }
       setStatus("sent");
       setFeedback("Thank you. Your enquiry has been received by SAM STUDIO — our team will reach out shortly.");

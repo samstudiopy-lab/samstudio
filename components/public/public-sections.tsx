@@ -311,8 +311,24 @@ function ContactInquiryForm({ showCaptureAnimation }: { showCaptureAnimation: bo
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input)
       });
-      const result = await response.json() as { error?: string };
-      if (!response.ok) throw new Error(result.error ?? "Could not send your enquiry.");
+      const result: unknown = await response.json().catch(() => null);
+      const serverError =
+        typeof result === "object" &&
+        result !== null &&
+        "error" in result &&
+        typeof result.error === "string"
+          ? result.error
+          : null;
+      const succeeded =
+        typeof result === "object" &&
+        result !== null &&
+        "ok" in result &&
+        result.ok === true;
+      if (!response.ok || !succeeded) {
+        throw new Error(
+          serverError ?? "The enquiry service is temporarily unavailable. Please try again later."
+        );
+      }
       form.reset();
       setMessage("Thank you. Your note is safely on its way to the studio.");
       if (showCaptureAnimation) setIsCaptureAnimating(true);
