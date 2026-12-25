@@ -14,7 +14,7 @@ export function PublicPageShell({
   className?: string;
 }) {
   return (
-    <main className={className} data-theme="dark">
+    <main className={className} data-theme="light">
       <PublicPageHeader />
       {children}
       <SiteFooter settings={settings} />

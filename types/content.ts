@@ -1,5 +1,6 @@
 export type EventStatus = "draft" | "published" | "archived";
 export type PhotoContentType = "image/jpeg" | "image/png" | "image/webp";
+export type InquiryStatus = "new" | "contacted" | "booked" | "archived";
 
 export interface PhotoAsset {
   id: string;
@@ -16,6 +17,7 @@ export interface PhotoAsset {
 export interface EventRecord {
   id: string;
   title: string;
+  coupleNames?: string;
   description: string;
   eventDate: string;
   eventTime: string;
@@ -24,6 +26,7 @@ export interface EventRecord {
   photos: PhotoAsset[];
   coverPhoto: string;
   coverPhotoObjectKey: string;
+  videoUrl?: string;
   isFeaturedInHero: boolean;
   status: EventStatus;
   createdAt: string;
@@ -65,8 +68,44 @@ export interface TestimonialRecord {
   quote: string;
   eventType: string;
   rating: number;
+  photoUrl?: string;
+  videoUrl?: string;
   sortOrder: number;
   isPublished: boolean;
+}
+
+export interface FilmRecord {
+  id: string;
+  title: string;
+  coupleNames: string;
+  category: string;
+  youtubeUrl: string;
+  thumbnailUrl: string;
+  duration: string;
+  sortOrder: number;
+  isPublished: boolean;
+}
+
+export interface FaqRecord {
+  id: string;
+  question: string;
+  answer: string;
+  sortOrder: number;
+  isPublished: boolean;
+}
+
+export interface ContactInquiryRecord {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  eventType: string;
+  eventDate: string;
+  eventLocation: string;
+  interestedPackage: string;
+  message: string;
+  status: InquiryStatus;
+  createdAt: string;
 }
 
 export interface SiteSettingsRecord {
@@ -80,7 +119,13 @@ export interface SiteSettingsRecord {
   address: string;
   googleMapsUrl: string;
   instagramUrl: string;
+  youtubeUrl: string;
   defaultHeroImage: string;
+  heroBanners: string[];
+  statWeddings: string;
+  statCouples: string;
+  statYears: string;
+  statFilms: string;
 }
 
 export interface SessionIdentity {

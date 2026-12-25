@@ -1,18 +1,45 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  content: ["./app/**/*.{js,ts,jsx,tsx,mdx}", "./components/**/*.{js,ts,jsx,tsx,mdx}"],
+  darkMode: ["class", '[data-theme="dark"]'],
+  content: [
+    "./app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./hooks/**/*.{js,ts,jsx,tsx,mdx}",
+    "./lib/**/*.{js,ts,jsx,tsx,mdx}"
+  ],
   theme: {
     extend: {
       colors: {
-        ink: "#0A0A0B",
-        paper: "#FAF9F6",
-        bronze: "#D4A373"
+        ivory: "#F8F6F1",
+        charcoal: "#171717",
+        gold: {
+          DEFAULT: "#C5A477",
+          light: "#D7BC96",
+          dark: "#9F8054"
+        },
+        "soft-grey": "#777777",
+        canvas: "var(--bg-canvas)",
+        surface: "var(--bg-surface)",
+        "surface-hover": "var(--bg-surface-hover)",
+        ink: "var(--text-primary)",
+        muted: "var(--text-muted)",
+        accent: "var(--accent)",
+        "accent-ink": "var(--accent-ink)",
+        hairline: "var(--border-hairline)"
       },
       fontFamily: {
-        sans: ["Arial", "Helvetica Neue", "sans-serif"],
-        serif: ["Georgia", "Times New Roman", "serif"],
-        mono: ["Courier New", "monospace"]
+        serif: ["var(--font-serif)", "Georgia", "serif"],
+        display: ["var(--font-serif)", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"]
+      },
+      letterSpacing: {
+        editorial: "-0.025em",
+        luxe: "0.22em"
+      },
+      maxWidth: {
+        measure: "65ch"
       }
     }
   },

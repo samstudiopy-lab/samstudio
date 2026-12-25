@@ -96,6 +96,26 @@ export const testimonialSchema = z.object({
   quote: z.string().trim().min(10).max(2000),
   eventType: z.string().trim().max(100),
   rating: z.number().int().min(1).max(5),
+  photoUrl: z.string().url().or(z.literal("")).optional().default(""),
+  videoUrl: z.string().url().or(z.literal("")).optional().default(""),
+  sortOrder: z.number().int().nonnegative(),
+  isPublished: z.boolean()
+});
+
+export const filmSchema = z.object({
+  title: z.string().trim().min(2).max(140),
+  coupleNames: z.string().trim().max(140).optional().default(""),
+  category: z.string().trim().max(80).optional().default("Wedding Film"),
+  youtubeUrl: z.string().url().or(z.literal("")),
+  thumbnailUrl: z.string().url().or(z.literal("")),
+  duration: z.string().trim().max(30).optional().default(""),
+  sortOrder: z.number().int().nonnegative(),
+  isPublished: z.boolean()
+});
+
+export const faqSchema = z.object({
+  question: z.string().trim().min(5).max(300),
+  answer: z.string().trim().min(5).max(3000),
   sortOrder: z.number().int().nonnegative(),
   isPublished: z.boolean()
 });
@@ -110,5 +130,11 @@ export const siteSettingsSchema = z.object({
   address: z.string().max(500),
   googleMapsUrl: z.string().url().or(z.literal("")),
   instagramUrl: z.string().url().or(z.literal("")),
-  defaultHeroImage: z.string().url().or(z.literal(""))
+  youtubeUrl: z.string().url().or(z.literal("")).optional().default(""),
+  defaultHeroImage: z.string().url().or(z.literal("")),
+  heroBanners: z.array(z.string().url()).max(10).optional().default([]),
+  statWeddings: z.string().trim().max(40).optional().default(""),
+  statCouples: z.string().trim().max(40).optional().default(""),
+  statYears: z.string().trim().max(40).optional().default(""),
+  statFilms: z.string().trim().max(40).optional().default("")
 });

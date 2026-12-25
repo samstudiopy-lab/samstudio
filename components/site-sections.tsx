@@ -50,8 +50,8 @@ export function SiteHeader({
   return (
     <header className={`site-header${isScrolled ? " is-scrolled" : " is-transparent"}`}>
       <Link className="brand-lockup" href="/#home" aria-label="Sam Studio home">
-        <span className="brand-logo brand-logo-header">
-          <Image src="/logo.jpeg" alt="Sam Studio" fill priority sizes="150px" />
+        <span className="brand-logo brand-logo-header" style={{ position: "relative" }}>
+          <Image src="/logo.jpeg" alt="Sam Studio" fill sizes="150px" loading="eager" />
         </span>
       </Link>
       <nav className="desktop-nav" aria-label="Main navigation">
@@ -96,8 +96,8 @@ export function PublicPageHeader() {
   return (
     <header className="site-header is-scrolled public-route-header">
       <Link className="brand-lockup" href="/#home" aria-label="Sam Studio home">
-        <span className="brand-logo brand-logo-header">
-          <Image src="/logo.jpeg" alt="Sam Studio" fill priority sizes="150px" />
+        <span className="brand-logo brand-logo-header" style={{ position: "relative" }}>
+          <Image src="/logo.jpeg" alt="Sam Studio" fill sizes="150px" loading="eager" />
         </span>
       </Link>
       <nav className="desktop-nav" aria-label="Main navigation">
@@ -189,7 +189,7 @@ export function HeroSection({
               src={activeImage}
               alt={featuredEvent?.title ?? "Sam Studio photography"}
               fill
-              priority
+              loading="eager"
               sizes="100vw"
               className={`hero-image${shouldReduceMotion ? "" : " hero-image-animated"}`}
               unoptimized
@@ -330,7 +330,7 @@ export function SiteFooter({ settings }: { settings: SiteSettingsRecord }) {
     <footer className="site-footer">
       <div className="footer-studio-info">
         <Link className="footer-brand" href="/#home" aria-label="Sam Studio home">
-          <span className="brand-logo brand-logo-footer">
+          <span className="brand-logo brand-logo-footer" style={{ position: "relative" }}>
             <Image src="/logo.jpeg" alt="" fill sizes="190px" />
           </span>
           <span className="footer-brand-subtitle">PHOTOGRAPHY</span>

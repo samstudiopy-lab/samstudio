@@ -3,9 +3,12 @@
 import {
   ArrowLeft,
   Camera,
+  Film,
+  HelpCircle,
   Images,
   LayoutDashboard,
   LogOut,
+  Mail,
   Package,
   Settings,
   Star,
@@ -19,12 +22,15 @@ import { useState } from "react";
 
 const navigation = [
   { href: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/events", label: "Events", icon: Camera },
+  { href: "/admin/events", label: "Wedding Stories", icon: Camera },
   { href: "/admin/gallery", label: "Gallery", icon: Images },
+  { href: "/admin/films", label: "Cinematic Films", icon: Film },
   { href: "/admin/categories", label: "Categories", icon: Tags },
   { href: "/admin/services", label: "Services", icon: WandSparkles },
   { href: "/admin/packages", label: "Packages", icon: Package },
   { href: "/admin/testimonials", label: "Testimonials", icon: Star },
+  { href: "/admin/faqs", label: "FAQs", icon: HelpCircle },
+  { href: "/admin/enquiries", label: "Enquiries", icon: Mail },
   { href: "/admin/settings", label: "Site settings", icon: Settings }
 ];
 

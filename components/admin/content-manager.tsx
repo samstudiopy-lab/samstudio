@@ -4,7 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 
-export type ContentKind = "categories" | "services" | "packages" | "testimonials" | "siteSettings";
+export type ContentKind =
+  | "categories"
+  | "services"
+  | "packages"
+  | "testimonials"
+  | "films"
+  | "faqs"
+  | "siteSettings";
 
 interface ContentItem {
   id: string;
@@ -47,6 +54,24 @@ const fieldDefinitions: Record<ContentKind, ContentField[]> = {
     { name: "quote", label: "Review", type: "textarea", required: true },
     { name: "eventType", label: "Event or service", type: "text" },
     { name: "rating", label: "Rating (1-5)", type: "number", min: 1, max: 5, required: true },
+    { name: "photoUrl", label: "Couple / wedding photo URL", type: "url" },
+    { name: "videoUrl", label: "Video testimonial URL (optional)", type: "url" },
+    { name: "sortOrder", label: "Display order", type: "number", required: true },
+    { name: "isPublished", label: "Visible on the public site", type: "checkbox" }
+  ],
+  films: [
+    { name: "title", label: "Film title", type: "text", required: true },
+    { name: "coupleNames", label: "Couple names", type: "text" },
+    { name: "category", label: "Category (e.g. Wedding Film, Documentary)", type: "text" },
+    { name: "youtubeUrl", label: "YouTube or video URL", type: "url" },
+    { name: "thumbnailUrl", label: "Cover thumbnail URL", type: "url" },
+    { name: "duration", label: "Duration (e.g. 04:32)", type: "text" },
+    { name: "sortOrder", label: "Display order", type: "number", required: true },
+    { name: "isPublished", label: "Visible on the public site", type: "checkbox" }
+  ],
+  faqs: [
+    { name: "question", label: "Question", type: "text", required: true },
+    { name: "answer", label: "Answer", type: "textarea", required: true },
     { name: "sortOrder", label: "Display order", type: "number", required: true },
     { name: "isPublished", label: "Visible on the public site", type: "checkbox" }
   ],
@@ -55,12 +80,18 @@ const fieldDefinitions: Record<ContentKind, ContentField[]> = {
     { name: "heroHeadline", label: "Hero headline", type: "text", required: true },
     { name: "introduction", label: "Studio introduction", type: "textarea" },
     { name: "phone", label: "Phone number", type: "text" },
-    { name: "whatsapp", label: "WhatsApp number", type: "text" },
+    { name: "whatsapp", label: "WhatsApp number (with country code)", type: "text" },
     { name: "email", label: "Email address", type: "email" },
     { name: "address", label: "Studio address", type: "textarea" },
     { name: "googleMapsUrl", label: "Google Maps URL", type: "url" },
     { name: "instagramUrl", label: "Instagram profile URL", type: "url" },
-    { name: "defaultHeroImage", label: "Default hero image URL", type: "url" }
+    { name: "youtubeUrl", label: "YouTube channel URL", type: "url" },
+    { name: "defaultHeroImage", label: "Default hero image URL", type: "url" },
+    { name: "heroBanners", label: "Homepage hero banner URLs (one per line)", type: "lines" },
+    { name: "statWeddings", label: "Stat: Weddings Captured (leave blank until verified)", type: "text" },
+    { name: "statCouples", label: "Stat: Happy Couples (leave blank until verified)", type: "text" },
+    { name: "statYears", label: "Stat: Years of Experience (leave blank until verified)", type: "text" },
+    { name: "statFilms", label: "Stat: Films Created (leave blank until verified)", type: "text" }
   ]
 };
 
@@ -69,7 +100,9 @@ const headings: Record<ContentKind, { title: string; subtitle: string }> = {
   services: { title: "Services", subtitle: "Describe the photography and film services you offer." },
   packages: { title: "Packages", subtitle: "Manage approved packages without inventing public prices." },
   testimonials: { title: "Testimonials", subtitle: "Publish real client reviews with their permission." },
-  siteSettings: { title: "Site settings", subtitle: "Update the studio introduction and contact information." }
+  films: { title: "Cinematic Films", subtitle: "Manage wedding films, documentary highlights, and YouTube links." },
+  faqs: { title: "FAQs", subtitle: "Answer common booking, delivery, and package questions." },
+  siteSettings: { title: "Site settings", subtitle: "Update banners, statistics, social links, and studio contact details." }
 };
 
 function getDefaultValues(kind: ContentKind): Record<string, string | boolean> {

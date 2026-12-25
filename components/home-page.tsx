@@ -143,7 +143,7 @@ export function EventLightbox({
             src={currentPhoto.url}
             alt={currentPhoto.alt || `${item.event.title} — photograph ${item.index + 1}`}
             fill
-            priority
+            loading="eager"
             sizes="(max-width: 760px) 100vw, 82vw"
             className="lightbox-image"
             unoptimized

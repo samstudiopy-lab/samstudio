@@ -15,6 +15,8 @@ import { photoAssetSchema } from "@/lib/validations/content";
 import type {
   CategoryRecord,
   EventRecord,
+  FaqRecord,
+  FilmRecord,
   PackageRecord,
   ServiceRecord,
   SiteSettingsRecord,
@@ -25,16 +27,22 @@ export type SyncStatus = "syncing" | "live" | "offline" | "error";
 
 export const defaultSiteSettings: SiteSettingsRecord = {
   id: "public",
-  studioName: "Sam Studio",
-  heroHeadline: "Every moment,\nremembered.",
-  introduction: "Every frame tells a story. Discover the celebrations, emotions and memories captured by Sam Studio.",
+  studioName: "SAM STUDIO",
+  heroHeadline: "WE DON'T JUST CAPTURE MOMENTS.\nWE PRESERVE FOREVER.",
+  introduction: "Every love story deserves to be remembered beautifully. We transform your precious moments into timeless visual stories.",
   phone: "",
   whatsapp: "",
   email: "",
   address: "",
   googleMapsUrl: "",
   instagramUrl: "https://www.instagram.com/samstudio.official/",
-  defaultHeroImage: ""
+  youtubeUrl: "",
+  defaultHeroImage: "",
+  heroBanners: [],
+  statWeddings: "",
+  statCouples: "",
+  statYears: "",
+  statFilms: ""
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -65,6 +73,7 @@ export function parsePublishedEvent(id: string, value: unknown): EventRecord | n
   return {
     id,
     title: readString(value, "title"),
+    coupleNames: readString(value, "coupleNames"),
     description: readString(value, "description"),
     eventDate,
     eventTime: readString(value, "eventTime"),
@@ -73,6 +82,7 @@ export function parsePublishedEvent(id: string, value: unknown): EventRecord | n
     photos: validPhotos,
     coverPhoto: cover.url,
     coverPhotoObjectKey: cover.objectKey,
+    videoUrl: readString(value, "videoUrl"),
     isFeaturedInHero: value.isFeaturedInHero === true,
     status: "published",
     createdAt,
@@ -136,6 +146,34 @@ function parseTestimonial(id: string, value: unknown): TestimonialRecord | null 
     quote: value.quote,
     eventType: readString(value, "eventType"),
     rating: value.rating,
+    photoUrl: readString(value, "photoUrl"),
+    videoUrl: readString(value, "videoUrl"),
+    sortOrder: typeof value.sortOrder === "number" ? value.sortOrder : 0,
+    isPublished: value.isPublished === true
+  };
+}
+
+function parseFilm(id: string, value: unknown): FilmRecord | null {
+  if (!isRecord(value) || typeof value.title !== "string") return null;
+  return {
+    id,
+    title: value.title,
+    coupleNames: readString(value, "coupleNames"),
+    category: readString(value, "category", "Wedding Film"),
+    youtubeUrl: readString(value, "youtubeUrl"),
+    thumbnailUrl: readString(value, "thumbnailUrl"),
+    duration: readString(value, "duration"),
+    sortOrder: typeof value.sortOrder === "number" ? value.sortOrder : 0,
+    isPublished: value.isPublished === true
+  };
+}
+
+function parseFaq(id: string, value: unknown): FaqRecord | null {
+  if (!isRecord(value) || typeof value.question !== "string" || typeof value.answer !== "string") return null;
+  return {
+    id,
+    question: value.question,
+    answer: value.answer,
     sortOrder: typeof value.sortOrder === "number" ? value.sortOrder : 0,
     isPublished: value.isPublished === true
   };
@@ -154,7 +192,15 @@ function parseSettings(value: unknown): SiteSettingsRecord {
     address: readString(value, "address"),
     googleMapsUrl: readString(value, "googleMapsUrl"),
     instagramUrl: readString(value, "instagramUrl") || defaultSiteSettings.instagramUrl,
-    defaultHeroImage: readString(value, "defaultHeroImage")
+    youtubeUrl: readString(value, "youtubeUrl"),
+    defaultHeroImage: readString(value, "defaultHeroImage"),
+    heroBanners: Array.isArray(value.heroBanners)
+      ? value.heroBanners.filter((url): url is string => typeof url === "string" && url.length > 0)
+      : [],
+    statWeddings: readString(value, "statWeddings"),
+    statCouples: readString(value, "statCouples"),
+    statYears: readString(value, "statYears"),
+    statFilms: readString(value, "statFilms")
   };
 }
 
@@ -164,6 +210,8 @@ export function usePublicStudio() {
   const [services, setServices] = useState<ServiceRecord[]>([]);
   const [packages, setPackages] = useState<PackageRecord[]>([]);
   const [testimonials, setTestimonials] = useState<TestimonialRecord[]>([]);
+  const [films, setFilms] = useState<FilmRecord[]>([]);
+  const [faqs, setFaqs] = useState<FaqRecord[]>([]);
   const [settings, setSettings] = useState(defaultSiteSettings);
   const [status, setStatus] = useState<SyncStatus>("syncing");
   const [connectionError, setConnectionError] = useState("");
@@ -299,6 +347,38 @@ export function usePublicStudio() {
         ));
 
         unsubscribeFunctions.push(onSnapshot(
+          query(
+            collection(firebase.db, "films"),
+            where("isPublished", "==", true)
+          ),
+          { includeMetadataChanges: true },
+          (snapshot) => {
+            const items = snapshot.docs.flatMap((document) => {
+              const film = parseFilm(document.id, document.data());
+              return film ? [film] : [];
+            }).sort((left, right) => left.sortOrder - right.sortOrder);
+            if (!cancelled) setFilms(items);
+          },
+          failed
+        ));
+
+        unsubscribeFunctions.push(onSnapshot(
+          query(
+            collection(firebase.db, "faqs"),
+            where("isPublished", "==", true)
+          ),
+          { includeMetadataChanges: true },
+          (snapshot) => {
+            const items = snapshot.docs.flatMap((document) => {
+              const faq = parseFaq(document.id, document.data());
+              return faq ? [faq] : [];
+            }).sort((left, right) => left.sortOrder - right.sortOrder);
+            if (!cancelled) setFaqs(items);
+          },
+          failed
+        ));
+
+        unsubscribeFunctions.push(onSnapshot(
           doc(firebase.db, "siteSettings", "public"),
           { includeMetadataChanges: true },
           (snapshot) => {
@@ -323,5 +403,16 @@ export function usePublicStudio() {
     };
   }, []);
 
-  return { events, categories, services, packages, testimonials, settings, status, connectionError };
+  return {
+    events,
+    categories,
+    services,
+    packages,
+    testimonials,
+    films,
+    faqs,
+    settings,
+    status,
+    connectionError
+  };
 }

@@ -7,6 +7,8 @@ import { requireAdminSession } from "@/lib/auth/admin-session";
 import { getAdminDb } from "@/lib/firebase/admin";
 import {
   categorySchema,
+  faqSchema,
+  filmSchema,
   packageSchema,
   serviceSchema,
   siteSettingsSchema,
@@ -20,6 +22,8 @@ const collectionSchemas = {
   services: serviceSchema,
   packages: packageSchema,
   testimonials: testimonialSchema,
+  films: filmSchema,
+  faqs: faqSchema,
   siteSettings: siteSettingsSchema
 } as const;
 

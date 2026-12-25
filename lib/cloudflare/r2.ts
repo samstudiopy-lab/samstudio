@@ -3,14 +3,38 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 function getR2Configuration() {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const configuredEndpoint = process.env.CLOUDFLARE_R2_ENDPOINT?.replace(/\/+$/, "");
   const accessKeyId = process.env.CLOUDFLARE_R2_ACCESS_KEY_ID;
   const secretAccessKey = process.env.CLOUDFLARE_R2_SECRET_ACCESS_KEY;
-  const bucketName = process.env.CLOUDFLARE_R2_BUCKET_NAME;
+  const bucketName = process.env.CLOUDFLARE_R2_BUCKET_NAME || "samstudio";
   const publicBaseUrl = process.env.CLOUDFLARE_R2_PUBLIC_BASE_URL?.replace(/\/+$/, "");
-  if (!accountId || !accessKeyId || !secretAccessKey || !bucketName || !publicBaseUrl) {
+  const endpoint =
+    configuredEndpoint ||
+    (accountId
+      ? `https://${accountId}.r2.cloudflarestorage.com`
+      : "https://6f236caac69e7cd4658cdd291e513eac.r2.cloudflarestorage.com/samstudio");
+  if (!accessKeyId || !secretAccessKey || !publicBaseUrl) {
     throw new Error(
-      "Cloudflare R2 is not configured. Set the CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_R2_* variables."
+      "Cloudflare R2 is not configured. Set CLOUDFLARE_R2_ACCESS_KEY_ID, CLOUDFLARE_R2_SECRET_ACCESS_KEY, and CLOUDFLARE_R2_PUBLIC_BASE_URL."
     );
+  }
+  let endpointUrl: URL;
+  try {
+    endpointUrl = new URL(endpoint);
+  } catch {
+    throw new Error("CLOUDFLARE_R2_ENDPOINT must be a valid HTTPS Cloudflare R2 endpoint.");
+  }
+  if (
+    endpointUrl.protocol !== "https:" ||
+    !/^[a-z0-9-]+\.r2\.cloudflarestorage\.com$/i.test(endpointUrl.hostname) ||
+    endpointUrl.port !== "" ||
+    (endpointUrl.pathname !== "/" && endpointUrl.pathname !== `/${bucketName}`) ||
+    endpointUrl.search ||
+    endpointUrl.hash ||
+    endpointUrl.username ||
+    endpointUrl.password
+  ) {
+    throw new Error("CLOUDFLARE_R2_ENDPOINT must be a valid HTTPS Cloudflare R2 endpoint.");
   }
   let baseUrl: URL;
   try {
@@ -21,7 +45,13 @@ function getR2Configuration() {
   if (baseUrl.protocol !== "https:") {
     throw new Error("CLOUDFLARE_R2_PUBLIC_BASE_URL must use HTTPS.");
   }
-  return { accountId, accessKeyId, secretAccessKey, bucketName, publicBaseUrl };
+  return {
+    endpoint: endpointUrl.origin,
+    accessKeyId,
+    secretAccessKey,
+    bucketName,
+    publicBaseUrl
+  };
 }
 
 let client: S3Client | undefined;
@@ -31,7 +61,7 @@ function getR2Client(): S3Client {
   const config = getR2Configuration();
   client = new S3Client({
     region: "auto",
-    endpoint: `https://${config.accountId}.r2.cloudflarestorage.com`,
+    endpoint: config.endpoint,
     credentials: {
       accessKeyId: config.accessKeyId,
       secretAccessKey: config.secretAccessKey

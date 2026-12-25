@@ -2,7 +2,8 @@
 
 import { FirebaseError } from "firebase/app";
 import { signInWithEmailAndPassword, signOut } from "firebase/auth";
-import { ArrowRight, LockKeyhole } from "lucide-react";
+import { ArrowLeft, ArrowRight, LockKeyhole } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
@@ -55,48 +56,82 @@ export function AdminLoginForm() {
 
   return (
     <main className="admin-login-page">
-      <Link className="admin-login-brand" href="/">SAM <span>STUDIO</span></Link>
-      <section className="admin-login-card">
-        <span className="admin-login-icon"><LockKeyhole size={19} /></span>
-        <p className="admin-eyebrow">PRIVATE STUDIO ACCESS</p>
-        <h1>Welcome back.</h1>
-        <p className="admin-login-copy">Sign in with your authorized studio account.</p>
-        {firebaseStatus !== "configured" && (
-          <p className="admin-error" role="alert">
-            {firebaseStatus === "incomplete"
-              ? "Firebase client configuration is incomplete."
-              : "Firebase client configuration is required to sign in."}
+      <aside className="admin-login-aside">
+        <Link className="admin-login-brand" href="/" aria-label="Sam Studio home">
+          <span className="admin-login-logo">
+            <Image src="/logo.jpeg" alt="SAM STUDIO" fill sizes="160px" loading="eager" />
+          </span>
+          <span className="admin-login-brand-tagline">PHOTOGRAPHY &amp; CINEMA</span>
+        </Link>
+
+        <div className="admin-login-story">
+          <p className="admin-login-kicker">THE ART OF REMEMBERING</p>
+          <h2>
+            Every moment,
+            <br />
+            <em>made timeless.</em>
+          </h2>
+          <p>
+            A quiet space to care for the stories, images, and details that make
+            every celebration unforgettable.
           </p>
-        )}
-        {errorMessage && <p className="admin-error" role="alert">{errorMessage}</p>}
-        <form onSubmit={handleSubmit} className="admin-form">
-          <label className="admin-field admin-login-field">
-            Email address
-            <input
-              type="email"
-              autoComplete="username"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(change) => setEmail(change.target.value)}
-              required
-            />
-          </label>
-          <label className="admin-field admin-login-field">
-            Password
-            <input
-              type="password"
-              autoComplete="current-password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(change) => setPassword(change.target.value)}
-              required
-            />
-          </label>
-          <button className="admin-button admin-button-primary" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Signing in…" : "Continue"} <ArrowRight size={15} />
-          </button>
-        </form>
-        <Link className="admin-back-link" href="/">Back to Sam Studio</Link>
+        </div>
+
+        <p className="admin-login-location">PONDICHERRY <span>·</span> INDIA</p>
+      </aside>
+
+      <section className="admin-login-main" aria-labelledby="admin-login-title">
+        <div className="admin-login-card">
+          <span className="admin-login-icon" aria-hidden="true">
+            <LockKeyhole size={18} strokeWidth={1.6} />
+          </span>
+          <p className="admin-eyebrow">PRIVATE STUDIO ACCESS</p>
+          <h1 id="admin-login-title">Welcome back.</h1>
+          <p className="admin-login-copy">Sign in with your authorized studio account.</p>
+          {firebaseStatus !== "configured" && (
+            <p className="admin-error" role="alert">
+              {firebaseStatus === "incomplete"
+                ? "Firebase client configuration is incomplete."
+                : "Firebase client configuration is required to sign in."}
+            </p>
+          )}
+          {errorMessage && <p className="admin-error" role="alert">{errorMessage}</p>}
+          <form onSubmit={handleSubmit} className="admin-login-form">
+            <label className="admin-field admin-login-field">
+              <span>Email address</span>
+              <input
+                type="email"
+                autoComplete="username"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(change) => setEmail(change.target.value)}
+                required
+              />
+            </label>
+            <label className="admin-field admin-login-field">
+              <span>Password</span>
+              <input
+                type="password"
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(change) => setPassword(change.target.value)}
+                required
+              />
+            </label>
+            <button className="admin-button admin-button-primary" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Signing in…" : "Continue"} <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          </form>
+          <Link className="admin-back-link" href="/">
+            <ArrowLeft size={15} aria-hidden="true" />
+            Back to Sam Studio
+          </Link>
+        </div>
+        <p className="admin-login-footnote">
+          <LockKeyhole size={13} aria-hidden="true" />
+          Secure sign-in for authorized studio members
+        </p>
       </section>
     </main>
   );
