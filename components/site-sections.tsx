@@ -20,13 +20,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { EventRecord, SiteSettingsRecord } from "@/types/content";
+import {
+  SHOP_LOCATION_MAP_URL,
+  ShopLocationMap
+} from "@/components/ShopLocationMap";
 
 export const publicNavigation = [
-  { href: "/faq", label: "FAQ" },
   { href: "/portfolio", label: "Portfolio" },
-  { href: "/about", label: "About" },
-  { href: "/calendar", label: "Calendar" },
-  { href: "/contact", label: "Contact" }
+  { href: "/about", label: "About Us" },
+  { href: "/contact", label: "Contact Form" }
 ] as const;
 
 export function SiteHeader({
@@ -351,14 +353,25 @@ export function SiteFooter({ settings }: { settings: SiteSettingsRecord }) {
         )}
         <address className="footer-address">{settings.address || "Puducherry, India"}</address>
         {settings.email && <a className="footer-email" href={`mailto:${settings.email}`}>{settings.email}</a>}
+        <div className="mt-4">
+          <a
+            href={SHOP_LOCATION_MAP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-charcoal underline decoration-gold underline-offset-4"
+          >
+            Shop location: XQ3Q+9P Puducherry
+          </a>
+          <ShopLocationMap className="mt-3 h-36 w-full border-0" />
+        </div>
       </div>
       <nav className="footer-column" aria-label="Footer menu">
         <h2>Menu</h2>
-        <Link href="/faq">FAQ</Link>
         <Link href="/portfolio">Portfolio</Link>
-        <Link href="/about">About</Link>
-        <Link href="/calendar">Calendar</Link>
-        <Link href="/contact">Contact</Link>
+        <Link href="/gallery">Gallery</Link>
+        <Link href="/#instagram">Instagram</Link>
+        <Link href="/about">About Us</Link>
+        <Link href="/contact">Contact Form</Link>
       </nav>
       <div className="footer-column">
         <h2>Socials</h2>

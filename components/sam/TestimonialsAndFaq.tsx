@@ -5,12 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ChevronDown, Play, Quote } from "lucide-react";
 import type { FaqRecord, TestimonialRecord } from "@/types/content";
 
-export function TestimonialsSection({
-  testimonials,
-  isSample = false
-}: {
+export function TestimonialsSection({ testimonials }: {
   testimonials: TestimonialRecord[];
-  isSample?: boolean;
 }) {
   const [index, setIndex] = useState(0);
   const current = testimonials[index % Math.max(testimonials.length, 1)];
@@ -67,15 +63,28 @@ export function TestimonialsSection({
             >
               <div className="lg:col-span-5">
                 <div className="relative aspect-[4/5] overflow-hidden bg-charcoal/5">
-                  <img
-                    src={
-                      current.photoUrl ||
-                      "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80"
-                    }
-                    alt={current.clientName}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
+                  {current.photoUrl ? (
+                    <img
+                      src={current.photoUrl}
+                      alt={`Photo shared by ${current.clientName}`}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full flex-col justify-between bg-charcoal p-8 text-ivory">
+                      <Quote size={36} className="text-gold" strokeWidth={1.1} />
+                      <div>
+                        <span className="font-serif text-8xl font-light text-gold">
+                          {current.clientName.trim().charAt(0).toUpperCase()}
+                        </span>
+                        {current.eventType && (
+                          <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/65">
+                            {current.eventType}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
                   {current.videoUrl && (
                     <a
                       href={current.videoUrl}
@@ -100,11 +109,6 @@ export function TestimonialsSection({
                   {current.eventType && (
                     <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.22em] text-soft-grey">
                       {current.eventType}
-                    </p>
-                  )}
-                  {isSample && (
-                    <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-gold-dark">
-                      Placeholder Sample — Publish Verified Reviews in Admin
                     </p>
                   )}
                 </div>

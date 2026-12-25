@@ -2,9 +2,7 @@ import type {
   EventRecord,
   FaqRecord,
   FilmRecord,
-  PackageRecord,
-  ServiceRecord,
-  TestimonialRecord
+  PackageRecord
 } from "@/types/content";
 
 export const DEFAULT_HERO_BANNERS: string[] = [
@@ -13,105 +11,13 @@ export const DEFAULT_HERO_BANNERS: string[] = [
   "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=2000&q=85"
 ];
 
-export const DEFAULT_SERVICES: ServiceRecord[] = [
-  {
-    id: "srv-wedding",
-    title: "Wedding Photography",
-    description:
-      "Editorial, emotionally resonant coverage of every sacred vow, glance, and celebration from dawn rituals to midnight toasts.",
-    coverImage: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=80",
-    sortOrder: 1,
-    isPublished: true
-  },
-  {
-    id: "srv-candid",
-    title: "Candid Photography",
-    description:
-      "Unscripted laughter, quiet tears, and fleeting human connections captured discreetly without interrupting the moment.",
-    coverImage: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1400&q=80",
-    sortOrder: 2,
-    isPublished: true
-  },
-  {
-    id: "srv-traditional",
-    title: "Traditional Photography",
-    description:
-      "Timeless, finely composed family portraits and ceremonial documentation preserving heritage, attire, and lineage.",
-    coverImage: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1400&q=80",
-    sortOrder: 3,
-    isPublished: true
-  },
-  {
-    id: "srv-cinema",
-    title: "Wedding Cinematography",
-    description:
-      "4K multi-camera visual storytelling scored with atmospheric sound design, ambient vows, and cinema-grade color grading.",
-    coverImage: "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1400&q=80",
-    sortOrder: 4,
-    isPublished: true
-  },
-  {
-    id: "srv-prewedding",
-    title: "Pre-Wedding Photography",
-    description:
-      "Intimate destination and editorial couple sessions crafted around natural light, architecture, and your personal chemistry.",
-    coverImage: "https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=1400&q=80",
-    sortOrder: 5,
-    isPublished: true
-  },
-  {
-    id: "srv-engagement",
-    title: "Engagement Photography",
-    description:
-      "Refined coverage of your ring ceremony and intimate family celebrations marking the beginning of forever.",
-    coverImage: "https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=1400&q=80",
-    sortOrder: 6,
-    isPublished: true
-  },
-  {
-    id: "srv-reception",
-    title: "Reception Photography",
-    description:
-      "High-energy evening portraiture, stage grandeur, and candid celebration under sculpted architectural lighting.",
-    coverImage: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1400&q=80",
-    sortOrder: 7,
-    isPublished: true
-  },
-  {
-    id: "srv-maternity",
-    title: "Baby & Maternity Photography",
-    description:
-      "Gentle, warm, natural-light portraiture celebrating motherhood, newborn milestones, and growing families.",
-    coverImage: "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=1400&q=80",
-    sortOrder: 8,
-    isPublished: true
-  },
-  {
-    id: "srv-events",
-    title: "Birthday & Special Events",
-    description:
-      "Editorial documentation of milestone anniversaries, private galas, and cherished family gatherings.",
-    coverImage: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1400&q=80",
-    sortOrder: 9,
-    isPublished: true
-  },
-  {
-    id: "srv-outdoor-studio",
-    title: "Outdoor & Studio Photography",
-    description:
-      "Fine-art editorial portraits photographed in controlled studio lighting or curated outdoor locations.",
-    coverImage: "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1400&q=80",
-    sortOrder: 10,
-    isPublished: true
-  }
-];
-
 export const DEFAULT_PACKAGES: PackageRecord[] = [
   {
     id: "pkg-silver",
-    title: "SILVER PACKAGE",
-    description: "Essential wedding coverage crafted with classic precision and timeless clarity.",
+    title: "Silver Package",
+    description: "Perfect for intimate weddings looking for complete essential photo and video coverage.",
     price: "",
+    coverImage: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80",
     includedServices: [
       "Essential wedding coverage",
       "Traditional photography",
@@ -123,9 +29,10 @@ export const DEFAULT_PACKAGES: PackageRecord[] = [
   },
   {
     id: "pkg-gold",
-    title: "GOLD PACKAGE",
-    description: "A balanced blend of candid storytelling, traditional coverage, and handcrafted print.",
+    title: "Gold Package",
+    description: "Ideal for couples who want candid moments, traditional rituals, and stylish wedding memories.",
     price: "",
+    coverImage: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80",
     includedServices: [
       "Traditional photography",
       "Candid photography",
@@ -138,9 +45,10 @@ export const DEFAULT_PACKAGES: PackageRecord[] = [
   },
   {
     id: "pkg-platinum",
-    title: "PLATINUM PACKAGE",
-    description: "Full-scale editorial photography and cinematic filmmaking for grand celebrations.",
+    title: "Platinum Package",
+    description: "Best for grand weddings with comprehensive coverage, aerial views, and luxury experience.",
     price: "",
+    coverImage: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80",
     includedServices: [
       "Complete wedding photography",
       "Candid photography and cinematography",
@@ -153,9 +61,11 @@ export const DEFAULT_PACKAGES: PackageRecord[] = [
   },
   {
     id: "pkg-diamond",
-    title: "DIAMOND PACKAGE",
-    description: "Our signature luxury wedding documentary and multi-camera editorial experience.",
+    title: "Diamond Package",
+    description:
+      "This signature luxury collection ensures every emotional detail is captured through multi-camera cinematography, documentary storytelling, and heirloom prints.",
     price: "",
+    coverImage: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=80",
     includedServices: [
       "Luxury wedding photography experience",
       "Multi-camera cinematography",
@@ -329,21 +239,6 @@ export const DEFAULT_FILMS: FilmRecord[] = [
   }
 ];
 
-export const DEFAULT_TESTIMONIALS: TestimonialRecord[] = [
-  {
-    id: "sample-testimonial-1",
-    clientName: "Sample Client Review (Replace in Admin)",
-    quote:
-      "Placeholder testimonial: Replace this sample quote with verified feedback from a real SAM STUDIO couple in the Admin Testimonials dashboard.",
-    eventType: "Sample Placeholder — Wedding Photography & Film",
-    rating: 5,
-    photoUrl: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80",
-    videoUrl: "",
-    sortOrder: 1,
-    isPublished: true
-  }
-];
-
 export const DEFAULT_FAQS: FaqRecord[] = [
   {
     id: "faq-1",
@@ -357,7 +252,7 @@ export const DEFAULT_FAQS: FaqRecord[] = [
     id: "faq-2",
     question: "What photography packages do you offer?",
     answer:
-      "We offer four signature collections — Silver, Gold, Platinum, and Diamond — ranging from essential traditional coverage to full multi-camera cinematography, drone coverage, handcrafted albums, and documentary wedding films.",
+      "We offer three wedding packages with pre-wedding, wedding, reception, photography, videography, drone, LED wall, and album options depending on the collection.",
     sortOrder: 2,
     isPublished: true
   },
@@ -389,7 +284,7 @@ export const DEFAULT_FAQS: FaqRecord[] = [
     id: "faq-6",
     question: "Can we customize our packages?",
     answer:
-      "Every celebration is unique. Any of our four packages can be tailored to match your number of events, guest count, additional creative sessions, or heirloom album preferences.",
+      "Every celebration is unique. Ask us about tailoring a package to your events and coverage needs.",
     sortOrder: 6,
     isPublished: true
   },

@@ -45,6 +45,7 @@ const fieldDefinitions: Record<ContentKind, ContentField[]> = {
     { name: "title", label: "Package name", type: "text", required: true },
     { name: "description", label: "Description", type: "textarea" },
     { name: "price", label: "Price (enter the approved business price)", type: "text" },
+    { name: "coverImage", label: "Package preview image URL (optional)", type: "url" },
     { name: "includedServices", label: "Included services (one per line)", type: "lines" },
     { name: "sortOrder", label: "Display order", type: "number", required: true },
     { name: "isPublished", label: "Visible on the public site", type: "checkbox" }
@@ -88,10 +89,10 @@ const fieldDefinitions: Record<ContentKind, ContentField[]> = {
     { name: "youtubeUrl", label: "YouTube channel URL", type: "url" },
     { name: "defaultHeroImage", label: "Default hero image URL", type: "url" },
     { name: "heroBanners", label: "Homepage hero banner URLs (one per line)", type: "lines" },
-    { name: "statWeddings", label: "Stat: Weddings Captured (leave blank until verified)", type: "text" },
-    { name: "statCouples", label: "Stat: Happy Couples (leave blank until verified)", type: "text" },
-    { name: "statYears", label: "Stat: Years of Experience (leave blank until verified)", type: "text" },
-    { name: "statFilms", label: "Stat: Films Created (leave blank until verified)", type: "text" }
+    { name: "statWeddings", label: "Stat: Weddings Captured (replace sample with verified total)", type: "text" },
+    { name: "statCouples", label: "Stat: Happy Couples (replace sample with verified total)", type: "text" },
+    { name: "statYears", label: "Stat: Years of Experience (replace sample with verified total)", type: "text" },
+    { name: "statFilms", label: "Stat: Films Created (replace sample with verified total)", type: "text" }
   ]
 };
 

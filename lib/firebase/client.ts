@@ -48,7 +48,7 @@ export function getFirebaseClient() {
   const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
   let db: Firestore;
   try {
-    db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+    db = initializeFirestore(app, { experimentalForceLongPolling: true });
   } catch (error) {
     if (!(error instanceof FirebaseError) || error.code !== "failed-precondition") {
       throw error;

@@ -7,12 +7,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
-  { href: "#stories", label: "Stories" },
-  { href: "#services", label: "Services" },
-  { href: "#packages", label: "Packages" },
-  { href: "#films", label: "Films" },
-  { href: "#about", label: "About" },
-  { href: "#contact", label: "Contact" }
+  { href: "/portfolio", label: "Portfolio" },
+  { href: "/about", label: "About Us" },
+  { href: "/contact", label: "Contact Form" }
 ];
 
 export function StudioLoader() {
@@ -70,11 +67,22 @@ export function StudioLoader() {
 }
 
 export function BrandHeader({ studioName }: { studioName: string }) {
-  const [scrolled, setScrolled] = useState(false);
+  const [visible, setVisible] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 48);
+    let previousScrollY = window.scrollY;
+    const onScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      if (currentScrollY <= 48 || currentScrollY < previousScrollY) {
+        setVisible(true);
+      } else if (currentScrollY > previousScrollY) {
+        setVisible(false);
+      }
+
+      previousScrollY = currentScrollY;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -83,10 +91,12 @@ export function BrandHeader({ studioName }: { studioName: string }) {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-          scrolled
-            ? "border-b border-charcoal/10 bg-ivory/92 text-charcoal backdrop-blur-md"
-            : "bg-gradient-to-b from-charcoal/70 to-transparent text-ivory"
+        aria-hidden={!visible && !mobileOpen}
+        inert={!visible && !mobileOpen}
+        className={`fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-black text-white transition-transform duration-500 ${
+          visible || mobileOpen
+            ? "translate-y-0"
+            : "pointer-events-none -translate-y-full"
         }`}
       >
         <div className="editorial-container flex h-20 items-center justify-between">
@@ -95,9 +105,9 @@ export function BrandHeader({ studioName }: { studioName: string }) {
             className="group flex flex-col leading-none"
             aria-label={studioName}
           >
-            <span className="relative h-12 w-44 overflow-hidden bg-charcoal">
+            <span className="relative h-12 w-44 overflow-hidden bg-black">
               <Image
-                src="/logo.jpeg"
+                src="/logo.png"
                 alt="SAM Studio"
                 fill
                 loading="eager"
@@ -109,38 +119,17 @@ export function BrandHeader({ studioName }: { studioName: string }) {
 
           <nav className="hidden items-center gap-8 lg:flex" aria-label="Primary navigation">
             {NAV_LINKS.map((item) => (
-              <a
+              <Link
                 key={item.href}
                 href={item.href}
-                className={`text-[11px] font-medium uppercase tracking-[0.2em] transition-colors hover:text-gold ${
-                  scrolled ? "text-charcoal/80" : "text-ivory/85"
-                }`}
+                className="text-[11px] font-medium uppercase tracking-[0.2em] text-white/85 transition-colors hover:text-gold"
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
-            <Link
-              href="/portfolio"
-              className={`text-[11px] font-medium uppercase tracking-[0.2em] transition-colors hover:text-gold ${
-                scrolled ? "text-charcoal/80" : "text-ivory/85"
-              }`}
-            >
-              Archive
-            </Link>
           </nav>
 
           <div className="flex items-center gap-4">
-            <a
-              href="#contact"
-              className={`hidden border px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.22em] transition-all sm:inline-flex ${
-                scrolled
-                  ? "border-charcoal bg-charcoal text-ivory hover:border-gold hover:bg-gold hover:text-charcoal"
-                  : "border-gold/70 bg-charcoal/40 text-ivory backdrop-blur-sm hover:bg-gold hover:text-charcoal"
-              }`}
-            >
-              Book Your Wedding
-            </a>
-
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -164,7 +153,7 @@ export function BrandHeader({ studioName }: { studioName: string }) {
             <div className="flex items-center justify-between">
               <span className="relative h-12 w-44 overflow-hidden bg-charcoal">
                 <Image
-                  src="/logo.jpeg"
+                  src="/logo.png"
                   alt="SAM Studio"
                   fill
                   sizes="176px"
@@ -183,36 +172,23 @@ export function BrandHeader({ studioName }: { studioName: string }) {
 
             <nav className="flex flex-col gap-6" aria-label="Mobile navigation">
               {NAV_LINKS.map((item, idx) => (
-                <motion.a
+                <Link
                   key={item.href}
                   href={item.href}
-                  initial={{ opacity: 0, x: -12 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: idx * 0.05 }}
                   onClick={() => setMobileOpen(false)}
                   className="font-serif text-4xl font-light tracking-wide text-ivory transition-colors hover:text-gold"
                 >
-                  {item.label}
-                </motion.a>
+                  <motion.span
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: idx * 0.05 }}
+                    className="inline-block"
+                  >
+                    {item.label}
+                  </motion.span>
+                </Link>
               ))}
-              <Link
-                href="/portfolio"
-                onClick={() => setMobileOpen(false)}
-                className="font-serif text-4xl font-light tracking-wide text-gold"
-              >
-                Full Archive
-              </Link>
             </nav>
-
-            <div className="border-t border-ivory/15 pt-6">
-              <a
-                href="#contact"
-                onClick={() => setMobileOpen(false)}
-                className="inline-flex w-full items-center justify-center bg-gold px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.22em] text-charcoal"
-              >
-                Book Your Wedding
-              </a>
-            </div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,5 +1,6 @@
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { ServiceUnavailableError } from "@/lib/api/errors";
 
 function getR2Configuration() {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -14,7 +15,7 @@ function getR2Configuration() {
       ? `https://${accountId}.r2.cloudflarestorage.com`
       : "https://6f236caac69e7cd4658cdd291e513eac.r2.cloudflarestorage.com/samstudio");
   if (!accessKeyId || !secretAccessKey || !publicBaseUrl) {
-    throw new Error(
+    throw new ServiceUnavailableError(
       "Cloudflare R2 is not configured. Set CLOUDFLARE_R2_ACCESS_KEY_ID, CLOUDFLARE_R2_SECRET_ACCESS_KEY, and CLOUDFLARE_R2_PUBLIC_BASE_URL."
     );
   }
@@ -22,7 +23,7 @@ function getR2Configuration() {
   try {
     endpointUrl = new URL(endpoint);
   } catch {
-    throw new Error("CLOUDFLARE_R2_ENDPOINT must be a valid HTTPS Cloudflare R2 endpoint.");
+    throw new ServiceUnavailableError("CLOUDFLARE_R2_ENDPOINT must be a valid HTTPS Cloudflare R2 endpoint.");
   }
   if (
     endpointUrl.protocol !== "https:" ||
@@ -34,16 +35,16 @@ function getR2Configuration() {
     endpointUrl.username ||
     endpointUrl.password
   ) {
-    throw new Error("CLOUDFLARE_R2_ENDPOINT must be a valid HTTPS Cloudflare R2 endpoint.");
+    throw new ServiceUnavailableError("CLOUDFLARE_R2_ENDPOINT must be a valid HTTPS Cloudflare R2 endpoint.");
   }
   let baseUrl: URL;
   try {
     baseUrl = new URL(publicBaseUrl);
   } catch {
-    throw new Error("CLOUDFLARE_R2_PUBLIC_BASE_URL must be a valid HTTPS URL.");
+    throw new ServiceUnavailableError("CLOUDFLARE_R2_PUBLIC_BASE_URL must be a valid HTTPS URL.");
   }
   if (baseUrl.protocol !== "https:") {
-    throw new Error("CLOUDFLARE_R2_PUBLIC_BASE_URL must use HTTPS.");
+    throw new ServiceUnavailableError("CLOUDFLARE_R2_PUBLIC_BASE_URL must use HTTPS.");
   }
   return {
     endpoint: endpointUrl.origin,

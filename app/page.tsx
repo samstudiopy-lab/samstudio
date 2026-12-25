@@ -6,15 +6,14 @@ import GlowCursor from "@/components/GlowCursor";
 import { BrandHeader, StudioLoader } from "@/components/sam/BrandHeader";
 import { HeroSection } from "@/components/sam/HeroSection";
 import { AboutSection } from "@/components/sam/AboutSection";
-import { ServicesSection } from "@/components/sam/ServicesSection";
 import { PackagesSection } from "@/components/sam/PackagesSection";
 import { StoriesSection } from "@/components/sam/StoriesSection";
 import { FilmsSection } from "@/components/sam/FilmsSection";
 import { DocumentaryExperience } from "@/components/sam/DocumentaryExperience";
 import {
-  InstagramGallerySection,
   OurJourneySection
 } from "@/components/sam/InstagramAndJourney";
+import { InstagramSection } from "@/components/sam/InstagramSection";
 import {
   FaqSection,
   TestimonialsSection
@@ -28,16 +27,13 @@ import {
   DEFAULT_FILMS,
   DEFAULT_HERO_BANNERS,
   DEFAULT_PACKAGES,
-  DEFAULT_SERVICES,
-  DEFAULT_STORIES,
-  DEFAULT_TESTIMONIALS
+  DEFAULT_STORIES
 } from "@/components/sam/studio-defaults";
 
 export default function HomePage() {
   const {
     events,
     categories,
-    services,
     packages,
     testimonials,
     films,
@@ -62,11 +58,9 @@ export default function HomePage() {
           ? events.filter((e) => e.isFeaturedInHero).map((e) => e.coverPhoto)
           : DEFAULT_HERO_BANNERS;
 
-  const activeServices = services.length > 0 ? services : DEFAULT_SERVICES;
   const activePackages = packages.length > 0 ? packages : DEFAULT_PACKAGES;
   const activeStories = events.length > 0 ? events : DEFAULT_STORIES;
   const activeFilms = films.length > 0 ? films : DEFAULT_FILMS;
-  const activeTestimonials = testimonials.length > 0 ? testimonials : DEFAULT_TESTIMONIALS;
   const activeFaqs = faqs.length > 0 ? faqs : DEFAULT_FAQS;
 
   return (
@@ -104,38 +98,30 @@ export default function HomePage() {
           }
         />
 
-        {/* 2. About SAM STUDIO */}
-        <AboutSection settings={settings} />
-
-        {/* 3. Our Photography Services */}
-        <ServicesSection
-          services={activeServices}
-          onEnquireService={(serviceTitle) =>
-            scrollToContactWithPackage(`Service Enquiry: ${serviceTitle}`)
-          }
-        />
-
-        {/* 4. Wedding Packages & Pricing */}
+        {/* 2. Wedding Packages & Pricing */}
         <PackagesSection
           packages={activePackages}
           whatsappNumber={settings.whatsapp}
           onSelectPackage={(pkgTitle) => scrollToContactWithPackage(pkgTitle)}
         />
 
-        {/* 5. Featured Wedding Stories */}
+        {/* 3. About SAM STUDIO */}
+        <AboutSection settings={settings} />
+
+        {/* 4. Featured Wedding Stories */}
         <StoriesSection
           stories={activeStories}
           categories={categories}
           isSample={events.length === 0}
         />
 
-        {/* 6. Cinematic Films */}
+        {/* 5. Cinematic Films */}
         <FilmsSection
           films={activeFilms}
           youtubeChannelUrl={settings.youtubeUrl}
         />
 
-        {/* 7. Special Experience (Documentary Films) */}
+        {/* 6. Special Experience (Documentary Films) */}
         <DocumentaryExperience
           phone={settings.phone}
           onEnquire={() =>
@@ -143,25 +129,21 @@ export default function HomePage() {
           }
         />
 
-        {/* 8. Instagram Gallery */}
-        <InstagramGallerySection
-          events={events}
-          instagramUrl={settings.instagramUrl}
-        />
+        {/* 7. Instagram Reels */}
+        <InstagramSection instagramUrl={settings.instagramUrl} />
 
-        {/* 9. Our Journey */}
+        {/* 8. Our Journey */}
         <OurJourneySection />
 
-        {/* 10. Client Testimonials */}
+        {/* 9. Client Testimonials */}
         <TestimonialsSection
-          testimonials={activeTestimonials}
-          isSample={testimonials.length === 0}
+          testimonials={testimonials}
         />
 
-        {/* 11. FAQ */}
+        {/* 10. FAQ */}
         <FaqSection faqs={activeFaqs} />
 
-        {/* 12. Contact & Booking */}
+        {/* 11. Contact & Booking */}
         <ContactSection
           key={selectedPackage}
           settings={settings}
@@ -170,7 +152,7 @@ export default function HomePage() {
         />
       </main>
 
-      {/* 13. Premium Footer */}
+      {/* 12. Premium Footer */}
       <LuxuryFooter settings={settings} />
     </div>
   );

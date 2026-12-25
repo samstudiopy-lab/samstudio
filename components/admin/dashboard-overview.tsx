@@ -20,41 +20,53 @@ export function DashboardOverview() {
 
   useEffect(() => {
     let active = true;
-    void Promise.all([
-      fetch("/api/admin/events", { cache: "no-store" }),
-      fetch("/api/admin/activity", { cache: "no-store" })
-    ])
-      .then(async ([eventsResponse, activityResponse]) => {
-        const [eventsResult, activityResult] = await Promise.all([
-          eventsResponse.json() as Promise<{ events?: EventRecord[]; error?: string }>,
-          activityResponse.json() as Promise<{
+    const eventsRequest = fetch("/api/admin/events", { cache: "no-store" })
+      .then(async (response) => {
+        const result = await response.json() as { events?: EventRecord[]; error?: string };
+        if (!response.ok || !result.events) {
+          throw new Error(result.error ?? "Could not load dashboard events.");
+        }
+        return result.events;
+      });
+    const activityRequest = fetch("/api/admin/activity", { cache: "no-store" })
+      .then(async (response) => {
+        const result = await response.json() as {
             activity?: Array<{ id: string; action: string; collection: string; entityId: string; createdAt: string }>;
             error?: string;
-          }>
-        ]);
-        if (!eventsResponse.ok || !eventsResult.events) {
-          throw new Error(eventsResult.error ?? "Could not load dashboard events.");
+          };
+        if (!response.ok || !result.activity) {
+          throw new Error(result.error ?? "Could not load administrative activity.");
         }
-        if (!activityResponse.ok || !activityResult.activity) {
-          throw new Error(activityResult.error ?? "Could not load administrative activity.");
-        }
-        if (active) {
-          setEvents(eventsResult.events);
-          setActivity(activityResult.activity);
-        }
-      })
-      .catch((error: unknown) => {
-        if (active) setErrorMessage(error instanceof Error ? error.message : "Could not load dashboard data.");
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
+        return result.activity;
       });
+
+    void Promise.allSettled([eventsRequest, activityRequest]).then(
+      ([eventsResult, activityResult]) => {
+        if (!active) return;
+        const errors: string[] = [];
+        if (eventsResult.status === "fulfilled") {
+          setEvents(eventsResult.value);
+        } else {
+          errors.push(eventsResult.reason instanceof Error
+            ? eventsResult.reason.message
+            : "Could not load dashboard events.");
+        }
+        if (activityResult.status === "fulfilled") {
+          setActivity(activityResult.value);
+        } else {
+          errors.push(activityResult.reason instanceof Error
+            ? activityResult.reason.message
+            : "Could not load administrative activity.");
+        }
+        setErrorMessage(errors.join(" "));
+        setIsLoading(false);
+      }
+    );
     return () => { active = false; };
   }, []);
 
   const published = events.filter((event) => event.status === "published").length;
   const drafts = events.filter((event) => event.status === "draft").length;
-  const archived = events.filter((event) => event.status === "archived").length;
   const totalPhotos = events.reduce((total, event) => total + event.photos.length, 0);
 
   return (
@@ -125,7 +137,7 @@ export function DashboardOverview() {
               </div>
             )}
           </section>
-          <p className="admin-muted-note">{archived} archived event{archived === 1 ? "" : "s"} · Content is saved to Firestore.</p>
+          <p className="admin-muted-note">Content is saved to Firestore.</p>
         </>
       )}
     </div>

@@ -126,7 +126,6 @@ export function EventsList() {
               <option value="all">All statuses</option>
               <option value="published">Published</option>
               <option value="draft">Draft</option>
-              <option value="archived">Archived</option>
             </select>
           </label>
           <label className="admin-filter">

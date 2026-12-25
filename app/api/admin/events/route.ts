@@ -31,7 +31,7 @@ function serializeEvent(id: string, data: DocumentData): EventRecord {
     coverPhoto: typeof data.coverPhoto === "string" ? data.coverPhoto : "",
     coverPhotoObjectKey: typeof data.coverPhotoObjectKey === "string" ? data.coverPhotoObjectKey : "",
     isFeaturedInHero: data.isFeaturedInHero === true,
-    status: data.status === "published" || data.status === "archived" ? data.status : "draft",
+    status: data.status === "published" ? "published" : "draft",
     createdAt: toIsoDate(data.createdAt),
     updatedAt: toIsoDate(data.updatedAt),
     publishedAt: data.publishedAt ? toIsoDate(data.publishedAt) : null,

@@ -10,25 +10,9 @@ import type {
   CategoryRecord,
   EventRecord,
   PackageRecord,
-  ServiceRecord,
   SiteSettingsRecord,
   TestimonialRecord
 } from "@/types/content";
-
-export function LiveSyncStatus({ status }: { status: "syncing" | "live" | "offline" | "error" }) {
-  const labels = {
-    syncing: "SYNCING",
-    live: "LIVE",
-    offline: "OFFLINE",
-    error: "ERROR"
-  } as const;
-  return (
-    <span className={`live-sync-status is-${status}`} role="status" aria-live="polite">
-      <span className="live-sync-dot" />
-      {labels[status]} · FIRESTORE
-    </span>
-  );
-}
 
 export function eventUrl(event: EventRecord): string {
   const slug = event.title.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -234,35 +218,6 @@ export function InstagramFilmsSection({ profileUrl, events }: { profileUrl: stri
       ) : (
         <p className="public-empty-note instagram-gallery-empty">New photographs will appear here soon.</p>
       )}
-    </section>
-  );
-}
-
-export function ServicesSection({ services }: { services: ServiceRecord[] }) {
-  if (services.length === 0) return null;
-  return (
-    <section id="services" className="services-section section-wrap">
-      <div className="editorial-section-heading">
-        <div>
-          <p className="section-kicker mono"><span>04</span> / WHAT WE DO</p>
-          <h2>Made for the<br /><em>way it felt.</em></h2>
-        </div>
-        <p>Photographs with a point of view.<br />Films that bring the feeling back.</p>
-      </div>
-      <div className="services-grid">
-        {services.map((service, index) => (
-          <article className={`service-card service-card-${index + 1}`} key={service.id}>
-            {service.coverImage && (
-              <div className="service-image">
-                <Image src={service.coverImage} alt="" fill sizes="(max-width: 700px) 100vw, 40vw" unoptimized />
-              </div>
-            )}
-            <span className="mono">{String(index + 1).padStart(2, "0")}</span>
-            <h3>{service.title}</h3>
-            <p>{service.description}</p>
-          </article>
-        ))}
-      </div>
     </section>
   );
 }

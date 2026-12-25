@@ -89,10 +89,10 @@ export function StoriesSection({
               </span>
             )}
             <Link
-              href="/portfolio"
+              href="/gallery"
               className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-charcoal transition-colors hover:text-gold-dark"
             >
-              View Complete Archive <ArrowUpRight size={14} />
+              View Full Gallery <ArrowUpRight size={14} />
             </Link>
           </div>
         </div>

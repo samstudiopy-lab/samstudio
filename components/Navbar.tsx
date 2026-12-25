@@ -30,7 +30,7 @@ const SYNC_STATUS_META: Record<
     pulse: true
   },
   mock: {
-    label: "ARCHIVE PREVIEW",
+    label: "SAMPLE PREVIEW",
     dotClass: "bg-accent",
     pulse: false
   },
@@ -45,9 +45,7 @@ export function Navbar({
   syncState,
   theme,
   onToggleTheme,
-  onOpenSearch,
-  onOpenContact,
-  totalEvents
+  onOpenSearch
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const status = SYNC_STATUS_META[syncState];
@@ -76,33 +74,35 @@ export function Navbar({
           </span>
         </a>
 
-        {/* Primary Navigation: Only 3 Links (Calendar, About, Contact Us) */}
+        {/* Primary Navigation */}
         <nav
           aria-label="Primary navigation"
           className="hidden items-center gap-8 lg:flex"
         >
           <Link
-            href="/calendar"
+            href="/portfolio"
             className="text-xs font-medium uppercase tracking-[0.16em] text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-canvas"
           >
-            Calendar
+            Portfolio
+          </Link>
+          <Link
+            href="/gallery"
+            className="text-xs font-medium uppercase tracking-[0.16em] text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-canvas"
+          >
+            Gallery
           </Link>
           <Link
             href="/about"
             className="text-xs font-medium uppercase tracking-[0.16em] text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-canvas"
           >
-            About
+            About Us
           </Link>
-          <button
-            type="button"
-            onClick={onOpenContact}
+          <Link
+            href="/contact"
             className="text-xs font-medium uppercase tracking-[0.16em] text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-canvas"
           >
-            Contact Us
-          </button>
-          <span className="border-l border-hairline pl-4 font-mono text-[11px] tabular-nums text-muted">
-            {String(totalEvents).padStart(2, "0")} EVENTS
-          </span>
+            Contact Form
+          </Link>
         </nav>
 
         {/* Actions: Live Sync Pill, Cmd+K Search, Theme Toggle, Mobile Menu */}
@@ -178,11 +178,20 @@ export function Navbar({
           <ul className="space-y-1">
             <li>
               <Link
-                href="/calendar"
+                href="/portfolio"
                 onClick={() => setMobileOpen(false)}
                 className="block rounded-md px-3 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-muted transition-colors hover:bg-surface-hover hover:text-ink"
               >
-                Calendar
+                Portfolio
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/gallery"
+                onClick={() => setMobileOpen(false)}
+                className="block rounded-md px-3 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-muted transition-colors hover:bg-surface-hover hover:text-ink"
+              >
+                Gallery
               </Link>
             </li>
             <li>
@@ -191,20 +200,17 @@ export function Navbar({
                 onClick={() => setMobileOpen(false)}
                 className="block rounded-md px-3 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-muted transition-colors hover:bg-surface-hover hover:text-ink"
               >
-                About
+                About Us
               </Link>
             </li>
             <li>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onOpenContact();
-                }}
+              <Link
+                href="/contact"
+                onClick={() => setMobileOpen(false)}
                 className="block w-full rounded-md px-3 py-2.5 text-left font-mono text-xs uppercase tracking-[0.16em] text-muted transition-colors hover:bg-surface-hover hover:text-ink"
               >
-                Contact Us
-              </button>
+                Contact Form
+              </Link>
             </li>
           </ul>
         </nav>

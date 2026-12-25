@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Instagram, Mail, MapPin, MessageCircle, Phone, Youtube } from "lucide-react";
 import type { PackageRecord, SiteSettingsRecord } from "@/types/content";
+import { SHOP_LOCATION_MAP_URL, ShopLocationMap } from "@/components/ShopLocationMap";
 import { getWhatsAppHref } from "./studio-defaults";
 
 interface ContactSectionProps {
@@ -360,7 +361,7 @@ export function LuxuryFooter({ settings }: { settings: SiteSettingsRecord }) {
           <div className="lg:col-span-5">
             <Link href="/" aria-label="SAM Studio home" className="relative block h-14 w-44 overflow-hidden bg-charcoal">
               <Image
-                src="/logo.jpeg"
+                src="/logo.png"
                 alt="SAM Studio"
                 fill
                 sizes="176px"
@@ -373,34 +374,20 @@ export function LuxuryFooter({ settings }: { settings: SiteSettingsRecord }) {
             </p>
           </div>
 
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-3">
             <h3 className="font-mono text-[10px] uppercase tracking-[0.26em] text-gold">
               Navigation
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-ivory/75">
-              <li><a href="#stories" className="hover:text-gold">Stories</a></li>
-              <li><a href="#services" className="hover:text-gold">Services</a></li>
-              <li><a href="#packages" className="hover:text-gold">Packages</a></li>
-              <li><a href="#films" className="hover:text-gold">Films</a></li>
-              <li><a href="#faq" className="hover:text-gold">FAQ</a></li>
-              <li><Link href="/portfolio" className="hover:text-gold">Archive</Link></li>
+              <li><Link href="/portfolio" className="hover:text-gold">Portfolio</Link></li>
+              <li><Link href="/gallery" className="hover:text-gold">Gallery</Link></li>
+              <li><Link href="/#instagram" className="hover:text-gold">Instagram</Link></li>
+              <li><Link href="/about" className="hover:text-gold">About Us</Link></li>
+              <li><Link href="/contact" className="hover:text-gold">Contact Form</Link></li>
             </ul>
           </div>
 
-          <div className="lg:col-span-2">
-            <h3 className="font-mono text-[10px] uppercase tracking-[0.26em] text-gold">
-              Services
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-ivory/75">
-              <li><a href="#services" className="hover:text-gold">Wedding Photography</a></li>
-              <li><a href="#services" className="hover:text-gold">Candid Photography</a></li>
-              <li><a href="#services" className="hover:text-gold">Cinematography</a></li>
-              <li><a href="#documentary" className="hover:text-gold">Documentary Films</a></li>
-              <li><a href="#services" className="hover:text-gold">Pre-Wedding</a></li>
-            </ul>
-          </div>
-
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-4">
             <h3 className="font-mono text-[10px] uppercase tracking-[0.26em] text-gold">
               Connect
             </h3>
@@ -408,6 +395,17 @@ export function LuxuryFooter({ settings }: { settings: SiteSettingsRecord }) {
               {settings.phone && <li>{settings.phone}</li>}
               {settings.email && <li>{settings.email}</li>}
               {settings.address && <li className="text-ivory/60">{settings.address}</li>}
+              <li>
+                <a
+                  href={SHOP_LOCATION_MAP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-ivory/75 transition-colors hover:text-gold"
+                >
+                  Shop location: XQ3Q+9P Puducherry
+                </a>
+                <ShopLocationMap className="mt-3 h-36 w-full rounded-sm border border-ivory/15" />
+              </li>
               <li className="flex gap-4 pt-2">
                 <a
                   href={settings.instagramUrl || "https://www.instagram.com/samstudio.official/"}

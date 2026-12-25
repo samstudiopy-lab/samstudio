@@ -25,9 +25,7 @@ import {
   FeaturedEventsSection,
   GlobalSearch,
   InstagramFilmsSection,
-  LiveSyncStatus,
   PackagesSection,
-  ServicesSection,
   TestimonialsSection
 } from "@/components/public/public-sections";
 import { usePublicStudio } from "@/hooks/use-public-studio";
@@ -203,7 +201,7 @@ export function EventLightbox({
 }
 
 export default function HomePage() {
-  const { events, categories, services, packages, testimonials, settings, status, connectionError } = usePublicStudio();
+  const { events, categories, packages, testimonials, settings, status, connectionError } = usePublicStudio();
   const isLight = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
   const [lightbox, setLightbox] = useState<PhotoLightbox | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -250,8 +248,6 @@ export default function HomePage() {
       {connectionError && (
         <div className="connection-notice" role="status">{connectionError}</div>
       )}
-      <div className="public-sync-indicator"><LiveSyncStatus status={status} /></div>
-
       <HeroSection
         key={featuredEvent?.id ?? "studio-hero"}
         featuredEvent={featuredEvent}
@@ -266,7 +262,6 @@ export default function HomePage() {
       <FeaturedEventsSection events={sortedEvents} categories={categories} onOpenPhoto={openPhoto} />
       <TestimonialsSection testimonials={testimonials} />
       <InstagramFilmsSection profileUrl={settings.instagramUrl} events={sortedEvents} />
-      <ServicesSection services={services} />
       <PackagesSection packages={packages} />
       <AboutSection introduction={settings.introduction} />
       <ContactSection settings={settings} />

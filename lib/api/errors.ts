@@ -9,12 +9,22 @@ export class InvalidRequestError extends Error {
   }
 }
 
+export class ServiceUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ServiceUnavailableError";
+  }
+}
+
 export function apiErrorResponse(error: unknown): NextResponse {
   if (error instanceof UnauthorizedError) {
     return NextResponse.json({ error: error.message }, { status: 401 });
   }
   if (error instanceof InvalidRequestError) {
     return NextResponse.json({ error: error.message }, { status: 400 });
+  }
+  if (error instanceof Error && error.name === "ServiceUnavailableError") {
+    return NextResponse.json({ error: error.message }, { status: 503 });
   }
   if (error instanceof ZodError) {
     return NextResponse.json(

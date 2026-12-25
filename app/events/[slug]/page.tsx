@@ -35,5 +35,5 @@ export default async function PublicEventPage({ params }: EventRouteProps) {
   const { slug } = await params;
   const eventId = getEventId(slug);
   if (!eventId) notFound();
-  return <EventGalleryPage eventId={eventId} />;
+  return <EventGalleryPage key={eventId} eventId={eventId} />;
 }

@@ -5,15 +5,18 @@ import type { SiteSettingsRecord } from "@/types/content";
 
 export function AboutSection({ settings }: { settings: SiteSettingsRecord }) {
   const stats = [
-    { label: "Weddings Captured", value: settings.statWeddings || "—" },
-    { label: "Happy Couples", value: settings.statCouples || "—" },
-    { label: "Years of Experience", value: settings.statYears || "—" },
-    { label: "Films Created", value: settings.statFilms || "—" }
+    { label: "Weddings Captured", value: settings.statWeddings || "500+" },
+    { label: "Happy Couples", value: settings.statCouples || "400+" },
+    { label: "Years of Experience", value: settings.statYears || "10+" },
+    { label: "Films Created", value: settings.statFilms || "250+" }
   ];
 
-  const hasConfiguredStats = Boolean(
-    settings.statWeddings || settings.statCouples || settings.statYears || settings.statFilms
-  );
+  const hasSampleStats = [
+    settings.statWeddings,
+    settings.statCouples,
+    settings.statYears,
+    settings.statFilms
+  ].some((value) => !value);
 
   return (
     <section id="about" className="bg-ivory py-24 text-charcoal sm:py-32">
@@ -93,9 +96,9 @@ export function AboutSection({ settings }: { settings: SiteSettingsRecord }) {
                   </div>
                 ))}
               </div>
-              {!hasConfiguredStats && (
+              {hasSampleStats && (
                 <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-soft-grey/75">
-                  Studio figures are configurable in Admin Site Settings.
+                  Sample figures. Replace with verified studio totals.
                 </p>
               )}
             </div>

@@ -30,7 +30,7 @@ export const eventFormSchema = z.object({
   photos: z.array(photoAssetSchema).max(10),
   coverPhotoObjectKey: z.string().max(512),
   isFeaturedInHero: z.boolean(),
-  status: z.enum(["draft", "published", "archived"])
+  status: z.enum(["draft", "published"])
 }).superRefine((event, context) => {
   if (event.status === "published" && event.photos.length === 0) {
     context.addIssue({
@@ -86,6 +86,7 @@ export const packageSchema = z.object({
   title: z.string().trim().min(2).max(100),
   description: z.string().trim().max(3000),
   price: z.string().trim().max(80),
+  coverImage: z.string().url().or(z.literal("")).optional().default(""),
   includedServices: z.array(z.string().max(100)).max(30),
   sortOrder: z.number().int().nonnegative(),
   isPublished: z.boolean()

@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowUpRight, Camera } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Camera } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { doc, onSnapshot } from "firebase/firestore";
 import { useCallback, useEffect, useState } from "react";
@@ -16,7 +16,10 @@ import type { EventRecord } from "@/types/content";
 export function EventGalleryPage({ eventId }: { eventId: string }) {
   const [event, setEvent] = useState<EventRecord | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [spreadIndex, setSpreadIndex] = useState(0);
+  const [turnDirection, setTurnDirection] = useState<-1 | 1>(1);
   const [errorMessage, setErrorMessage] = useState("");
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     let active = true;
@@ -71,7 +74,7 @@ export function EventGalleryPage({ eventId }: { eventId: string }) {
     return (
       <main className="event-detail-shell" data-theme="dark">
         <PublicPageHeader />
-        <Link className="event-back-link" href="/calendar"><ArrowLeft size={15} /> Back to the calendar</Link>
+        <Link className="event-back-link" href="/gallery"><ArrowLeft size={15} /> Back to the gallery</Link>
         <div className="event-detail-message"><p className="section-kicker mono">SAM STUDIO / GALLERY</p><h1>This story is out of frame.</h1><p>{errorMessage}</p></div>
       </main>
     );
@@ -80,30 +83,117 @@ export function EventGalleryPage({ eventId }: { eventId: string }) {
     return (
       <main className="event-detail-shell" data-theme="dark">
         <PublicPageHeader />
-        <Link className="event-back-link" href="/calendar"><ArrowLeft size={15} /> Back to the calendar</Link>
+        <Link className="event-back-link" href="/gallery"><ArrowLeft size={15} /> Back to the gallery</Link>
         <p className="event-detail-loading" role="status">Opening the story…</p>
       </main>
     );
   }
 
+  const photosPerSpread = 2;
+  const spreadCount = Math.ceil(event.photos.length / photosPerSpread);
+  const firstPhotoIndex = spreadIndex * photosPerSpread;
+  const spreadPhotos = event.photos.slice(firstPhotoIndex, firstPhotoIndex + photosPerSpread);
+  const displayTitle = event.title.replace(/\s-\s/g, " — ");
+
   return (
     <main className="event-detail-shell" data-theme="dark">
       <PublicPageHeader />
       <section className="event-detail-intro">
-        <Link className="event-back-link" href="/calendar"><ArrowLeft size={15} /> BACK TO THE CALENDAR</Link>
+        <Link className="event-back-link" href="/gallery"><ArrowLeft size={15} /> BACK TO THE GALLERY</Link>
         <p className="section-kicker mono">{format(parseISO(event.eventDate), "dd MMMM yyyy").toUpperCase()} · {event.location || "PUDUCHERRY"}</p>
-        <h1>{event.title}</h1>
+        <h1>{displayTitle}</h1>
         <p>{event.description}</p>
         <span className="event-detail-count mono"><Camera size={14} /> {String(event.photos.length).padStart(2, "0")} PHOTOGRAPHS</span>
       </section>
-      <section className={`event-detail-gallery count-${event.photos.length}`} aria-label={`${event.title} photographs`}>
-        {event.photos.map((photo, index) => (
-          <button type="button" className="event-detail-photo" key={photo.id} onClick={() => setLightboxIndex(index)} aria-label={`Open photograph ${index + 1}`}>
-            <Image src={photo.url} alt={photo.alt || `${event.title} — photograph ${index + 1}`} fill sizes="(max-width: 700px) 100vw, 50vw" unoptimized loading={index > 1 ? "lazy" : "eager"} />
-            <span className="gallery-image-overlay"><span className="mono">{String(index + 1).padStart(2, "0")} / {String(event.photos.length).padStart(2, "0")}</span><ArrowUpRight size={17} /></span>
-          </button>
-        ))}
-      </section>
+      {spreadCount > 0 ? (
+        <section className="event-album" aria-label={`${displayTitle} photo album`}>
+          <div className="event-album-toolbar">
+            <button
+              type="button"
+              className="event-album-control"
+              onClick={() => {
+                setTurnDirection(-1);
+                setSpreadIndex((current) => Math.max(0, current - 1));
+              }}
+              disabled={spreadIndex === 0}
+              aria-label="Turn to previous spread"
+            >
+              <ArrowLeft size={16} />
+            </button>
+            <p className="mono" role="status" aria-live="polite">
+              PAGES {String(firstPhotoIndex + 1).padStart(2, "0")}–{String(Math.min(firstPhotoIndex + photosPerSpread, event.photos.length)).padStart(2, "0")}
+              {" / "}{String(event.photos.length).padStart(2, "0")}
+            </p>
+            <button
+              type="button"
+              className="event-album-control"
+              onClick={() => {
+                setTurnDirection(1);
+                setSpreadIndex((current) => Math.min(spreadCount - 1, current + 1));
+              }}
+              disabled={spreadIndex >= spreadCount - 1}
+              aria-label="Turn to next spread"
+            >
+              <ArrowRight size={16} />
+            </button>
+          </div>
+          <div className="event-album-scene">
+            <AnimatePresence mode="wait" initial={false} custom={turnDirection}>
+              <motion.div
+                key={spreadIndex}
+                className="event-detail-gallery event-album-spread"
+                custom={turnDirection}
+                variants={{
+                  enter: (direction: -1 | 1) => ({
+                    opacity: 0,
+                    rotateY: direction === 1 ? -12 : 12,
+                    x: direction === 1 ? 42 : -42
+                  }),
+                  center: { opacity: 1, rotateY: 0, x: 0 },
+                  exit: (direction: -1 | 1) => ({
+                    opacity: 0,
+                    rotateY: direction === 1 ? 12 : -12,
+                    x: direction === 1 ? -42 : 42
+                  })
+                }}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: shouldReduceMotion ? 0 : 0.42, ease: "easeInOut" }}
+              >
+                {spreadPhotos.map((photo, offset) => {
+                  const index = firstPhotoIndex + offset;
+                  return (
+                    <button
+                      type="button"
+                      className="event-detail-photo"
+                      key={photo.id}
+                      onClick={() => setLightboxIndex(index)}
+                      aria-label={`Open photograph ${index + 1} of ${event.photos.length}`}
+                    >
+                      <Image
+                        src={photo.url}
+                        alt={photo.alt || `${event.title} — photograph ${index + 1}`}
+                        fill
+                        sizes="(max-width: 700px) 50vw, 50vw"
+                        unoptimized
+                        loading={index > 1 ? "lazy" : "eager"}
+                      />
+                      <span className="gallery-image-overlay">
+                        <span className="mono">{String(index + 1).padStart(2, "0")} / {String(event.photos.length).padStart(2, "0")}</span>
+                        <ArrowUpRight size={17} />
+                      </span>
+                    </button>
+                  );
+                })}
+                {spreadPhotos.length === 1 && <div className="event-album-blank-page" aria-hidden="true" />}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </section>
+      ) : (
+        <p className="event-album-empty">Photographs will be added to this story soon.</p>
+      )}
       <footer className="event-detail-footer">
         <Link href="/contact" className="text-link">Tell us your story <ArrowUpRight size={15} /></Link>
         <Link href="/" className="event-detail-logo">SAM <span>STUDIO</span></Link>

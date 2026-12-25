@@ -1,4 +1,4 @@
-export type EventStatus = "draft" | "published" | "archived";
+export type EventStatus = "draft" | "published";
 export type PhotoContentType = "image/jpeg" | "image/png" | "image/webp";
 export type InquiryStatus = "new" | "contacted" | "booked" | "archived";
 
@@ -57,6 +57,7 @@ export interface PackageRecord {
   title: string;
   description: string;
   price: string;
+  coverImage?: string;
   includedServices: string[];
   sortOrder: number;
   isPublished: boolean;

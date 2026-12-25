@@ -92,14 +92,6 @@ export function Footer({ syncState, lastSyncedAt, totalEvents }: FooterProps) {
               </li>
               <li>
                 <a
-                  href="#services"
-                  className="transition-colors hover:text-ink"
-                >
-                  Disciplines
-                </a>
-              </li>
-              <li>
-                <a
                   href="#testimonials"
                   className="transition-colors hover:text-ink"
                 >
@@ -138,20 +130,15 @@ export function Footer({ syncState, lastSyncedAt, totalEvents }: FooterProps) {
               </li>
               <li>
                 <Link
-                  href="/calendar"
+                  href="/gallery"
                   className="transition-colors hover:text-ink"
                 >
-                  Calendar View
+                  Gallery
                 </Link>
               </li>
               <li>
                 <Link href="/about" className="transition-colors hover:text-ink">
-                  Studio Ethos
-                </Link>
-              </li>
-              <li>
-                <Link href="/faq" className="transition-colors hover:text-ink">
-                  Archive FAQ
+                  About Us
                 </Link>
               </li>
               <li>
@@ -159,7 +146,7 @@ export function Footer({ syncState, lastSyncedAt, totalEvents }: FooterProps) {
                   href="/contact"
                   className="inline-flex items-center gap-1 text-ink transition-colors hover:text-accent"
                 >
-                  Book a Date
+                  Contact Form
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </li>

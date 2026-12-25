@@ -48,7 +48,9 @@ function uploadWithProgress(
       if (request.status >= 200 && request.status < 300) resolve();
       else reject(new Error(`Image upload failed with status ${request.status}.`));
     };
-    request.onerror = () => reject(new Error("Image upload failed due to a network error."));
+    request.onerror = () => reject(new Error(
+      "The upload was blocked by the storage bucket's CORS policy. Allow PUT requests from this site's origin in the Cloudflare R2 bucket settings."
+    ));
     request.ontimeout = () => reject(new Error("Image upload timed out. Please try again."));
     request.send(file);
   });
@@ -385,7 +387,6 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventRecord }) {
               <select {...form.register("status")}>
                 <option value="draft">Draft</option>
                 <option value="published">Published</option>
-                <option value="archived">Archived</option>
               </select>
             </label>
             <label className="admin-checkbox">
@@ -532,7 +533,7 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventRecord }) {
         </section>
 
         <footer className="admin-form-footer">
-          <span className="admin-form-hint">Events in draft or archived status are hidden from the public site.</span>
+          <span className="admin-form-hint">Draft events are hidden from the public site.</span>
           <div className="admin-form-actions">
             <button type="button" className="admin-button admin-button-quiet" onClick={() => void cancelEditing()}>
               Cancel

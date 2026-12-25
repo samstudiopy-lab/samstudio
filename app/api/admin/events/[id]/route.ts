@@ -29,7 +29,7 @@ function serializeEvent(id: string, data: DocumentData): EventRecord {
     coverPhoto: typeof data.coverPhoto === "string" ? data.coverPhoto : "",
     coverPhotoObjectKey: typeof data.coverPhotoObjectKey === "string" ? data.coverPhotoObjectKey : "",
     isFeaturedInHero: data.isFeaturedInHero === true,
-    status: data.status === "published" || data.status === "archived" ? data.status : "draft",
+    status: data.status === "published" ? "published" : "draft",
     createdAt: toIsoDate(data.createdAt),
     updatedAt: toIsoDate(data.updatedAt),
     publishedAt: data.publishedAt ? toIsoDate(data.publishedAt) : null,
@@ -100,7 +100,7 @@ export async function DELETE(
           !removedKeys.has(photo.objectKey)
       );
       await reference.update({
-        status: "archived",
+        status: "draft",
         photos: remainingPhotos,
         coverPhoto: "",
         coverPhotoObjectKey: "",
@@ -108,7 +108,7 @@ export async function DELETE(
         updatedAt: FieldValue.serverTimestamp()
       });
       return NextResponse.json(
-        { error: "Some photographs could not be deleted. The event was archived and its remaining media metadata was retained." },
+        { error: "Some photographs could not be deleted. The event was unpublished and its remaining media metadata was retained." },
         { status: 502 }
       );
     }
