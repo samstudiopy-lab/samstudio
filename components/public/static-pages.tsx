@@ -25,7 +25,7 @@ export function ContactPage() {
 
   return (
     <PublicPageShell settings={settings}>
-      <ContactSection settings={settings} showCaptureAnimation />
+      <ContactSection settings={settings} />
     </PublicPageShell>
   );
 }

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { Aperture, ArrowRight, ArrowUpRight, Camera, Instagram, Search, Star, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Camera, Instagram, Search, Star, X } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type {
@@ -251,13 +251,7 @@ export function PackagesSection({ packages }: { packages: PackageRecord[] }) {
   );
 }
 
-export function ContactSection({
-  settings,
-  showCaptureAnimation = false
-}: {
-  settings: SiteSettingsRecord;
-  showCaptureAnimation?: boolean;
-}) {
+export function ContactSection({ settings }: { settings: SiteSettingsRecord }) {
   const phone = settings.phone.replace(/[^\d+]/g, "");
   const whatsapp = settings.whatsapp.replace(/\D/g, "");
   return (
@@ -268,7 +262,7 @@ export function ContactSection({
         <p>Share a little about the day you have in mind. We’ll get back to you and make a plan together.</p>
       </div>
       <div className="contact-details">
-        <ContactInquiryForm showCaptureAnimation={showCaptureAnimation} />
+        <ContactInquiryForm whatsappNumber={settings.whatsapp} />
         {settings.email && <a href={`mailto:${settings.email}`}>{settings.email}<ArrowUpRight size={15} /></a>}
         {settings.phone && <a href={`tel:${phone}`}>{settings.phone}<ArrowUpRight size={15} /></a>}
         {whatsapp && <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer">WhatsApp us<ArrowUpRight size={15} /></a>}
@@ -280,21 +274,12 @@ export function ContactSection({
   );
 }
 
-function ContactInquiryForm({ showCaptureAnimation }: { showCaptureAnimation: boolean }) {
+function ContactInquiryForm({ whatsappNumber }: { whatsappNumber: string }) {
   const [message, setMessage] = useState("");
-  const [isSending, setIsSending] = useState(false);
-  const [isCaptureAnimating, setIsCaptureAnimating] = useState(false);
 
-  useEffect(() => {
-    if (!isCaptureAnimating) return;
-    const timeout = window.setTimeout(() => setIsCaptureAnimating(false), 950);
-    return () => window.clearTimeout(timeout);
-  }, [isCaptureAnimating]);
-
-  async function submitInquiry(event: FormEvent<HTMLFormElement>) {
+  function submitInquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
-    setIsSending(true);
     const form = event.currentTarget;
     const formData = new FormData(form);
     const input = {
@@ -305,42 +290,34 @@ function ContactInquiryForm({ showCaptureAnimation }: { showCaptureAnimation: bo
       message: String(formData.get("message") ?? ""),
       website: String(formData.get("website") ?? "")
     };
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(input)
-      });
-      const result: unknown = await response.json().catch(() => null);
-      const serverError =
-        typeof result === "object" &&
-        result !== null &&
-        "error" in result &&
-        typeof result.error === "string"
-          ? result.error
-          : null;
-      const succeeded =
-        typeof result === "object" &&
-        result !== null &&
-        "ok" in result &&
-        result.ok === true;
-      if (!response.ok || !succeeded) {
-        throw new Error(
-          serverError ?? "The enquiry service is temporarily unavailable. Please try again later."
-        );
-      }
-      form.reset();
-      setMessage("Thank you. Your note is safely on its way to the studio.");
-      if (showCaptureAnimation) setIsCaptureAnimating(true);
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Could not send your enquiry.");
-    } finally {
-      setIsSending(false);
+
+    if (input.website) return;
+
+    const digits = whatsappNumber.replace(/\D/g, "");
+    if (!digits) {
+      setMessage("WhatsApp is not configured. Please contact the studio by phone or email.");
+      return;
     }
+
+    const whatsappMessage = [
+      "Hello SAM STUDIO, I would like to make an enquiry.",
+      "",
+      `Name: ${input.name.trim()}`,
+      `Email: ${input.email.trim()}`,
+      `Phone: ${input.phone.trim() || "Not provided"}`,
+      `Event date: ${input.eventDate || "Not provided"}`,
+      "",
+      "Enquiry:",
+      input.message.trim()
+    ].join("\n");
+
+    window.location.assign(
+      `https://wa.me/${digits}?text=${encodeURIComponent(whatsappMessage)}`
+    );
   }
 
   return (
-    <form className="contact-inquiry-form" onSubmit={(event) => void submitInquiry(event)}>
+    <form className="contact-inquiry-form" onSubmit={submitInquiry}>
       <label>Your name<input name="name" autoComplete="name" required minLength={2} maxLength={120} /></label>
       <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
       <label>Phone number<input name="phone" type="tel" autoComplete="tel" maxLength={40} /></label>
@@ -349,16 +326,10 @@ function ContactInquiryForm({ showCaptureAnimation }: { showCaptureAnimation: bo
         Website<input name="website" tabIndex={-1} autoComplete="off" />
       </label>
       <label>Your note<textarea name="message" rows={4} required minLength={10} maxLength={4000} /></label>
-      <button className="text-link" type="submit" disabled={isSending}>
-        {isSending ? "Sending…" : "Send your enquiry"} <ArrowRight size={15} />
+      <button className="text-link" type="submit">
+        Continue to WhatsApp <ArrowRight size={15} />
       </button>
       {message && <p className="contact-form-message" role="status">{message}</p>}
-      {showCaptureAnimation && isCaptureAnimating && (
-        <div className="contact-capture-overlay" aria-hidden="true">
-          <span className="contact-capture-shutter"><Aperture size={54} strokeWidth={1} /></span>
-          <span className="contact-capture-caption mono">ENQUIRY CAPTURED</span>
-        </div>
-      )}
     </form>
   );
 }

@@ -8,6 +8,7 @@ import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
   { href: "/portfolio", label: "Portfolio" },
+  { href: "/frame-guide", label: "Frame Guide" },
   { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact Form" }
 ];

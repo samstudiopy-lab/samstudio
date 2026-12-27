@@ -92,6 +92,12 @@ export function Navbar({
             Gallery
           </Link>
           <Link
+            href="/frame-guide"
+            className="text-xs font-medium uppercase tracking-[0.16em] text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-canvas"
+          >
+            Frame Guide
+          </Link>
+          <Link
             href="/about"
             className="text-xs font-medium uppercase tracking-[0.16em] text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-canvas"
           >
@@ -192,6 +198,15 @@ export function Navbar({
                 className="block rounded-md px-3 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-muted transition-colors hover:bg-surface-hover hover:text-ink"
               >
                 Gallery
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/frame-guide"
+                onClick={() => setMobileOpen(false)}
+                className="block rounded-md px-3 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-muted transition-colors hover:bg-surface-hover hover:text-ink"
+              >
+                Frame Guide
               </Link>
             </li>
             <li>

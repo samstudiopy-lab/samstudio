@@ -3076,29 +3076,6 @@ body {
   line-height: 1.6;
 }
 
-.public-page-shell .contact-capture-overlay {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 12px;
-  background: rgba(23, 23, 23, 0.92);
-  color: #f8f6f1;
-}
-
-.public-page-shell .contact-capture-caption {
-  color: #c5a477;
-  font-size: 9px;
-  letter-spacing: 0.2em;
-}
-
-.public-page-shell .contact-inquiry-form button:disabled {
-  cursor: wait;
-  opacity: 0.6;
-}
-
 .event-detail-shell {
   --public-gold: #c5a477;
   min-height: 100vh;
