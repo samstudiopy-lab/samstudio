@@ -2268,6 +2268,48 @@ body {
   text-transform: uppercase;
 }
 
+.admin-login-password-field > label {
+  color: #47443f;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-login-password-input {
+  position: relative;
+}
+
+.admin-login-password-input input[type="password"],
+.admin-login-password-input input[type="text"] {
+  padding-right: 48px;
+}
+
+.admin-login-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  transform: translateY(-50%);
+  place-items: center;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #a39e95;
+  cursor: pointer;
+  transition: color 180ms ease, background-color 180ms ease;
+}
+
+.admin-login-password-toggle:hover,
+.admin-login-password-toggle:focus-visible {
+  background: rgba(197, 164, 119, 0.12);
+  color: #c5a477;
+  outline: none;
+}
+
 .admin-login-field input[type="email"],
 .admin-login-field input[type="password"] {
   min-height: 52px;

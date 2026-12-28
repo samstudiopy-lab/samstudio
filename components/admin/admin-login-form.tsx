@@ -2,7 +2,7 @@
 
 import { FirebaseError } from "firebase/app";
 import { signInWithEmailAndPassword, signOut } from "firebase/auth";
-import { ArrowLeft, ArrowRight, LockKeyhole } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,6 +13,7 @@ export function AdminLoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -41,9 +42,15 @@ export function AdminLoginForm() {
       router.refresh();
     } catch (error) {
       if (error instanceof FirebaseError) {
-        setErrorMessage(error.code === "auth/invalid-credential"
-          ? "The email or password is incorrect."
-          : error.message);
+        if (error.code === "auth/invalid-credential") {
+          setErrorMessage("The email or password is incorrect.");
+        } else if (error.code === "auth/network-request-failed") {
+          setErrorMessage(
+            "Could not reach Firebase Authentication. Check your internet connection and make sure your browser or network allows requests to identitytoolkit.googleapis.com, then try again."
+          );
+        } else {
+          setErrorMessage(error.message);
+        }
       } else {
         setErrorMessage(error instanceof Error ? error.message : "Sign-in failed. Please try again.");
       }
@@ -108,17 +115,31 @@ export function AdminLoginForm() {
                 required
               />
             </label>
-            <label className="admin-field admin-login-field">
-              <span>Password</span>
-              <input
-                type="password"
-                autoComplete="current-password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(change) => setPassword(change.target.value)}
-                required
-              />
-            </label>
+            <div className="admin-field admin-login-field admin-login-password-field">
+              <label htmlFor="admin-password">Password</label>
+              <div className="admin-login-password-input">
+                <input
+                  id="admin-password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(change) => setPassword(change.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  className="admin-login-password-toggle"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword
+                    ? <EyeOff size={18} strokeWidth={1.6} aria-hidden="true" />
+                    : <Eye size={18} strokeWidth={1.6} aria-hidden="true" />}
+                </button>
+              </div>
+            </div>
             <button className="admin-button admin-button-primary" type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Signing in…" : "Continue"} <ArrowRight size={16} aria-hidden="true" />
             </button>

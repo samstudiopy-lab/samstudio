@@ -24,12 +24,7 @@ import {
   SHOP_LOCATION_MAP_URL,
   ShopLocationMap
 } from "@/components/ShopLocationMap";
-
-export const publicNavigation = [
-  { href: "/portfolio", label: "Portfolio" },
-  { href: "/about", label: "About Us" },
-  { href: "/contact", label: "Contact Form" }
-] as const;
+import { publicNavigation } from "@/components/public/navigation";
 
 export function SiteHeader({
   isLight,

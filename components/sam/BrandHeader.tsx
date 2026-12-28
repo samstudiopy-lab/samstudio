@@ -5,13 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
-
-const NAV_LINKS = [
-  { href: "/portfolio", label: "Portfolio" },
-  { href: "/frame-guide", label: "Frame Guide" },
-  { href: "/about", label: "About Us" },
-  { href: "/contact", label: "Contact Form" }
-];
+import { publicNavigation } from "@/components/public/navigation";
 
 export function StudioLoader() {
   const [visible, setVisible] = useState(true);
@@ -70,11 +64,13 @@ export function StudioLoader() {
 export function BrandHeader({ studioName }: { studioName: string }) {
   const [visible, setVisible] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isAtTop, setIsAtTop] = useState(true);
 
   useEffect(() => {
     let previousScrollY = window.scrollY;
     const onScroll = () => {
       const currentScrollY = window.scrollY;
+      setIsAtTop(currentScrollY <= 48);
 
       if (currentScrollY <= 48 || currentScrollY < previousScrollY) {
         setVisible(true);
@@ -94,7 +90,9 @@ export function BrandHeader({ studioName }: { studioName: string }) {
       <header
         aria-hidden={!visible && !mobileOpen}
         inert={!visible && !mobileOpen}
-        className={`fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-black text-white transition-transform duration-500 ${
+        className={`fixed inset-x-0 top-0 z-50 border-b border-white/10 text-white transition-all duration-500 ${
+          isAtTop ? "bg-black/25 backdrop-blur-sm" : "bg-black"
+        } ${
           visible || mobileOpen
             ? "translate-y-0"
             : "pointer-events-none -translate-y-full"
@@ -119,7 +117,7 @@ export function BrandHeader({ studioName }: { studioName: string }) {
           </Link>
 
           <nav className="hidden items-center gap-8 lg:flex" aria-label="Primary navigation">
-            {NAV_LINKS.map((item) => (
+            {publicNavigation.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -172,7 +170,7 @@ export function BrandHeader({ studioName }: { studioName: string }) {
             </div>
 
             <nav className="flex flex-col gap-6" aria-label="Mobile navigation">
-              {NAV_LINKS.map((item, idx) => (
+              {publicNavigation.map((item, idx) => (
                 <Link
                   key={item.href}
                   href={item.href}

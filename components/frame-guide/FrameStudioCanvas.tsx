@@ -19,6 +19,7 @@ export interface FrameStudioCanvasProps {
   showGlass: boolean;
   cameraMode: "full" | "corner";
   resetSignal: number;
+  onCanvasReady?: (canvas: HTMLCanvasElement | null) => void;
 }
 
 interface ProfilePt {
@@ -357,6 +358,7 @@ export default function FrameStudioCanvas({
   showGlass,
   cameraMode,
   resetSignal,
+  onCanvasReady,
 }: FrameStudioCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
@@ -486,6 +488,7 @@ export default function FrameStudioCanvas({
       renderer = new THREE.WebGLRenderer({
         antialias: true,
         powerPreference: "high-performance",
+        preserveDrawingBuffer: true,
       });
     } catch {
       queueMicrotask(() => {
@@ -504,6 +507,7 @@ export default function FrameStudioCanvas({
     renderer.domElement.style.height = "100%";
     renderer.domElement.style.display = "block";
     container.appendChild(renderer.domElement);
+    onCanvasReady?.(renderer.domElement);
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#E8E4DC");
@@ -818,11 +822,12 @@ export default function FrameStudioCanvas({
         engineRef.current = null;
       }
       renderer.dispose();
+      onCanvasReady?.(null);
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [onCanvasReady]);
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#E8E4DC]">

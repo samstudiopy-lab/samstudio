@@ -2,17 +2,24 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import {
   Check,
   Copy,
+  Download,
   Focus,
   ImagePlus,
   Maximize2,
+  MessageCircle,
   RotateCcw,
+  Share2,
   Sparkles,
   Square,
+  X,
 } from "lucide-react";
+import { usePublicStudio, defaultSiteSettings } from "@/hooks/use-public-studio";
 import type { StudioFrameStyleId } from "@/components/frame-guide/FrameStudioCanvas";
+import { publicNavigation } from "@/components/public/navigation";
 
 const FrameStudioCanvas = dynamic(
   () => import("@/components/frame-guide/FrameStudioCanvas"),
@@ -143,6 +150,11 @@ function CornerSampleGraphic({ id }: { id: StudioFrameStyleId }) {
 }
 
 export default function FrameGuidePage() {
+  const { settings } = usePublicStudio();
+  const whatsappNumber =
+    settings?.whatsapp?.trim() || defaultSiteSettings.whatsapp;
+  const whatsappDigits = whatsappNumber.replace(/[^\d]/g, "");
+
   const [selectedStyle, setSelectedStyle] =
     useState<StudioFrameStyleId>("brown-gold");
   const [selectedSize, setSelectedSize] = useState<SizeItem>(SIZES[6]); // 16 x 20
@@ -154,9 +166,18 @@ export default function FrameGuidePage() {
   const [resetSignal, setResetSignal] = useState(0);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [photoName, setPhotoName] = useState<string | null>(null);
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [copied, setCopied] = useState(false);
 
+  // WhatsApp modal state
+  const [showWhatsappModal, setShowWhatsappModal] = useState(false);
+  const [customerName, setCustomerName] = useState("");
+  const [customerNote, setCustomerNote] = useState("");
+  const [imageCopiedHint, setImageCopiedHint] = useState(false);
+  const [shareError, setShareError] = useState<string | null>(null);
+
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const canvasElRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -186,7 +207,141 @@ export default function FrameGuidePage() {
       return url;
     });
     setPhotoName(file.name);
+    setUploadedFile(file);
   }, []);
+
+  const handleCanvasReady = useCallback((canvas: HTMLCanvasElement | null) => {
+    canvasElRef.current = canvas;
+  }, []);
+
+  const whatsappMessage = useMemo(() => {
+    const lines = [
+      `Hello ${settings?.studioName || "SAM STUDIO"}, I would like to order a custom photo frame:`,
+      "",
+      `• Frame Style: ${activeStyleLabel}`,
+      `• Size: ${selectedSize.label} inch (${orientation === "portrait" ? "Portrait" : "Landscape"})`,
+      `• Glass: ${showGlass ? "With Protective Glass" : "Without Glass"}`,
+      `• Price: ${formatRupees(selectedSize.price)}`,
+    ];
+    if (photoName) {
+      lines.push(`• Photo File: ${photoName}`);
+    }
+    if (customerName.trim()) {
+      lines.push(`• Name: ${customerName.trim()}`);
+    }
+    if (customerNote.trim()) {
+      lines.push(`• Note: ${customerNote.trim()}`);
+    }
+    lines.push("", "I am attaching my photo below.");
+    return lines.join("\n");
+  }, [
+    settings?.studioName,
+    activeStyleLabel,
+    selectedSize,
+    orientation,
+    showGlass,
+    photoName,
+    customerName,
+    customerNote,
+  ]);
+
+  const getFramedPreviewFile = useCallback(async (): Promise<File | null> => {
+    const canvas = canvasElRef.current;
+    if (!canvas) return null;
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          resolve(null);
+          return;
+        }
+        resolve(
+          new File([blob], `frame-${selectedSize.id}-${selectedStyle}.png`, {
+            type: "image/png",
+          })
+        );
+      }, "image/png");
+    });
+  }, [selectedSize.id, selectedStyle]);
+
+  const handleSendToWhatsapp = useCallback(async () => {
+    setShareError(null);
+    setImageCopiedHint(false);
+
+    // Best-effort copy image to clipboard so Desktop WhatsApp Web users can Ctrl+V immediately
+    try {
+      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+        const fileToCopy = uploadedFile ?? (await getFramedPreviewFile());
+        if (fileToCopy) {
+          // ClipboardItem most reliably accepts image/png
+          const pngFile =
+            fileToCopy.type === "image/png"
+              ? fileToCopy
+              : await getFramedPreviewFile();
+          if (pngFile) {
+            await navigator.clipboard.write([
+              new ClipboardItem({ "image/png": pngFile }),
+            ]);
+            setImageCopiedHint(true);
+          }
+        }
+      }
+    } catch {
+      // Clipboard image write is optional; continue to WhatsApp link
+    }
+
+    const url = whatsappDigits
+      ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(whatsappMessage)}`
+      : `https://wa.me/?text=${encodeURIComponent(whatsappMessage)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }, [uploadedFile, getFramedPreviewFile, whatsappDigits, whatsappMessage]);
+
+  const handleNativeShareWithImage = useCallback(async () => {
+    setShareError(null);
+    const fileToShare = uploadedFile ?? (await getFramedPreviewFile());
+    if (!fileToShare) {
+      setShareError("Could not prepare image for sharing.");
+      return;
+    }
+
+    if (
+      typeof navigator !== "undefined" &&
+      navigator.share &&
+      navigator.canShare?.({ files: [fileToShare] })
+    ) {
+      try {
+        await navigator.share({
+          title: `${activeStyleLabel} (${selectedSize.label}")`,
+          text: whatsappMessage,
+          files: [fileToShare],
+        });
+      } catch (err) {
+        if ((err as Error)?.name !== "AbortError") {
+          setShareError("Sharing cancelled or unsupported on this device.");
+        }
+      }
+    } else {
+      setShareError(
+        "Direct file sharing is supported on mobile browsers. On desktop, click 'Open WhatsApp' and paste (Ctrl+V) or attach your photo."
+      );
+    }
+  }, [
+    uploadedFile,
+    getFramedPreviewFile,
+    activeStyleLabel,
+    selectedSize.label,
+    whatsappMessage,
+  ]);
+
+  const handleDownloadPreview = useCallback(async () => {
+    const previewFile = await getFramedPreviewFile();
+    if (!previewFile) return;
+    const url = URL.createObjectURL(previewFile);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = previewFile.name;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [getFramedPreviewFile]);
 
   const handleCopy = useCallback(async () => {
     const text = `Frame: ${activeStyleLabel}\nSize: ${selectedSize.label} inch (${orientation})\nPrice: ${formatRupees(selectedSize.price)}`;
@@ -203,23 +358,39 @@ export default function FrameGuidePage() {
     <div className="min-h-screen bg-[#DCDAD5] text-[#111111] pb-20">
       {/* Compact Header */}
       <header className="border-b border-black/10 bg-[#ECEAE4] px-4 py-3 sm:px-6">
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <div>
-            <h1 className="text-base font-bold tracking-tight text-[#111111] sm:text-lg">
-              3D Photo Frame Studio &amp; Price Guide
-            </h1>
-            <p className="text-xs text-neutral-600">
-              Click any frame style or size on the rate card to inspect it in 3D
-            </p>
-          </div>
-          <div className="text-right">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
-              Selected
-            </span>
-            <p className="text-sm font-bold text-[#111111]">
-              {activeStyleLabel} · {selectedSize.label}&quot; ·{" "}
-              {formatRupees(selectedSize.price)}
-            </p>
+        <div className="mx-auto max-w-7xl">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 2xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+            <div>
+              <h1 className="text-base font-bold tracking-tight text-[#111111] sm:text-lg">
+                3D Photo Frame Studio &amp; Price Guide
+              </h1>
+              <p className="text-xs text-neutral-600">
+                Click any frame style or size on the rate card to inspect it in 3D
+              </p>
+            </div>
+            <div className="col-start-2 row-start-1 text-right 2xl:col-start-3">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
+                Selected
+              </span>
+              <p className="text-sm font-bold text-[#111111]">
+                {activeStyleLabel} · {selectedSize.label}&quot; ·{" "}
+                {formatRupees(selectedSize.price)}
+              </p>
+            </div>
+            <nav
+              className="col-span-2 flex gap-5 overflow-x-auto border-t border-black/10 pt-3 2xl:col-span-1 2xl:col-start-2 2xl:row-start-1 2xl:justify-center 2xl:overflow-visible 2xl:border-t-0 2xl:pt-0"
+              aria-label="Primary navigation"
+            >
+              {publicNavigation.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.12em] text-neutral-700 transition-colors hover:text-[#9F8054]"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
           </div>
         </div>
       </header>
@@ -237,6 +408,7 @@ export default function FrameGuidePage() {
               showGlass={showGlass}
               cameraMode={cameraMode}
               resetSignal={resetSignal}
+              onCanvasReady={handleCanvasReady}
             />
 
             {/* Top-left Mode Switcher: Full Frame vs Corner Miter */}
@@ -335,6 +507,7 @@ export default function FrameGuidePage() {
                   URL.revokeObjectURL(photoUrl);
                   setPhotoUrl(null);
                   setPhotoName(null);
+                  setUploadedFile(null);
                   if (fileRef.current) fileRef.current.value = "";
                 }}
                 className="text-xs font-medium text-neutral-500 hover:text-black"
@@ -442,25 +615,170 @@ export default function FrameGuidePage() {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-4 py-2 text-xs font-bold text-white transition hover:bg-neutral-800"
-          >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5" />
-                <span>Copied!</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" />
-                <span>Copy Order Details</span>
-              </>
-            )}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="hidden items-center gap-1.5 rounded-lg border border-black/20 bg-white px-3 py-2 text-xs font-semibold text-[#111111] transition hover:bg-neutral-100 sm:inline-flex"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                  <span>Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>Copy Details</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShareError(null);
+                setImageCopiedHint(false);
+                setShowWhatsappModal(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#16A34A] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#15803D]"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>Send to WhatsApp</span>
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* WhatsApp Order & Image Modal */}
+      {showWhatsappModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="wa-modal-title"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-black/15 bg-white p-5 shadow-2xl sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#16A34A]">
+                  WhatsApp Frame Order
+                </p>
+                <h2
+                  id="wa-modal-title"
+                  className="mt-0.5 text-lg font-bold text-[#111111]"
+                >
+                  Send Frame Details &amp; Photo
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowWhatsappModal(false)}
+                className="rounded-lg p-1 text-neutral-500 hover:bg-neutral-100 hover:text-black"
+                aria-label="Close"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Selected Summary + Photo Thumbnail */}
+            <div className="mt-4 flex items-center gap-3 rounded-xl border border-black/10 bg-[#F4F4F5] p-3">
+              {photoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={photoUrl}
+                  alt="Selected upload"
+                  className="h-14 w-14 shrink-0 rounded-lg border border-black/10 object-cover"
+                />
+              ) : (
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-dashed border-black/20 bg-white text-[10px] font-semibold text-neutral-500">
+                  3D View
+                </div>
+              )}
+              <div className="min-w-0 flex-1 text-xs">
+                <p className="font-bold text-[#111111]">{activeStyleLabel}</p>
+                <p className="text-neutral-600">
+                  {selectedSize.label}&quot; ({orientation}) ·{" "}
+                  {showGlass ? "With Glass" : "No Glass"}
+                </p>
+                <p className="mt-0.5 font-bold text-[#111111]">
+                  {formatRupees(selectedSize.price)}
+                </p>
+              </div>
+            </div>
+
+            {/* Optional Customer Name & Note */}
+            <div className="mt-4 space-y-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-neutral-700">
+                  Your Name (optional)
+                </label>
+                <input
+                  type="text"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Enter your name"
+                  className="w-full rounded-lg border border-black/15 px-3 py-2 text-xs text-[#111111] outline-none focus:border-black"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-neutral-700">
+                  Delivery / Print Note (optional)
+                </label>
+                <input
+                  type="text"
+                  value={customerNote}
+                  onChange={(e) => setCustomerNote(e.target.value)}
+                  placeholder="e.g. Matte finish print, urgent"
+                  className="w-full rounded-lg border border-black/15 px-3 py-2 text-xs text-[#111111] outline-none focus:border-black"
+                />
+              </div>
+            </div>
+
+            {imageCopiedHint && (
+              <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-[11px] font-medium text-emerald-800">
+                Preview image copied to clipboard — press Ctrl+V in WhatsApp to attach it!
+              </p>
+            )}
+
+            {shareError && (
+              <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
+                {shareError}
+              </p>
+            )}
+
+            <div className="mt-5 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={handleSendToWhatsapp}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#16A34A] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#15803D]"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>Open WhatsApp ({whatsappNumber})</span>
+              </button>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleNativeShareWithImage}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-black/15 bg-white px-3 py-2 text-xs font-semibold text-[#111111] hover:bg-neutral-50"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  <span>Share Image File</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadPreview}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-black/15 bg-white px-3 py-2 text-xs font-semibold text-[#111111] hover:bg-neutral-50"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Save 3D Preview</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
