@@ -54,9 +54,39 @@ export async function POST(request: Request) {
     );
     return response;
   } catch (error) {
-    if (error instanceof Error && error.name === "FirebaseAuthError") {
-      return NextResponse.json({ error: "The sign-in token is invalid or expired." }, { status: 401 });
+    const code =
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      typeof (error as { code?: unknown }).code === "string"
+        ? (error as { code: string }).code
+        : "";
+
+    if (
+      code === "auth/argument-error" ||
+      code === "auth/invalid-id-token" ||
+      code === "auth/id-token-expired" ||
+      code === "auth/id-token-revoked" ||
+      code === "auth/user-disabled" ||
+      code === "auth/user-not-found"
+    ) {
+      return NextResponse.json(
+        { error: "The sign-in token is invalid or expired. Please sign in again." },
+        { status: 401 }
+      );
     }
+
+    if (code.startsWith("auth/") || code.startsWith("app/")) {
+      console.error("Firebase Admin session error:", code, error);
+      return NextResponse.json(
+        {
+          error:
+            "Firebase Admin could not verify the session. Check server Firebase Admin credentials and network access to Google Auth."
+        },
+        { status: 503 }
+      );
+    }
+
     return apiErrorResponse(error);
   }
 }
