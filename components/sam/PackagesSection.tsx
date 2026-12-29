@@ -91,6 +91,12 @@ export function PackagesSection({
             Plans That Fit Every
             <span className="block italic text-gold-dark">Wedding Style</span>
           </h2>
+          <Link
+            href="/packages"
+            className="mt-6 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-gold-dark transition-colors hover:text-charcoal"
+          >
+            View all packages <span aria-hidden="true">→</span>
+          </Link>
         </div>
 
         {/* Upper 3-Column Tiered Cards (Silver, Gold [Best Deal], Platinum) */}

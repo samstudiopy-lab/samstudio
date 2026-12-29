@@ -394,6 +394,7 @@ export function LuxuryFooter({ settings }: { settings: SiteSettingsRecord }) {
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-ivory/75">
               <li><Link href="/portfolio" className="hover:text-gold">Portfolio</Link></li>
+              <li><Link href="/packages" className="hover:text-gold">Packages</Link></li>
               <li><Link href="/gallery" className="hover:text-gold">Gallery</Link></li>
               <li><Link href="/#instagram" className="hover:text-gold">Instagram</Link></li>
               <li><Link href="/about" className="hover:text-gold">About Us</Link></li>

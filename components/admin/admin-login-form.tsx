@@ -33,9 +33,38 @@ export function AdminLoginForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ idToken })
       });
-      const result = await response.json() as { error?: string };
-      if (!response.ok) {
-        throw new Error(result.error ?? "Could not create an administrator session.");
+      const responseBody = await response.text();
+      if (!responseBody.trim()) {
+        throw new Error(
+          response.ok
+            ? "The sign-in service returned an empty response. Please try again."
+            : `The sign-in service could not create a session (HTTP ${response.status}). Please try again.`
+        );
+      }
+      let result: unknown;
+      try {
+        result = JSON.parse(responseBody);
+      } catch {
+        throw new Error(
+          `The sign-in service returned an invalid response (HTTP ${response.status}). Please try again.`
+        );
+      }
+      const serverError =
+        typeof result === "object" &&
+        result !== null &&
+        "error" in result &&
+        typeof result.error === "string"
+          ? result.error
+          : null;
+      const sessionCreated =
+        typeof result === "object" &&
+        result !== null &&
+        "ok" in result &&
+        result.ok === true;
+      if (!response.ok || !sessionCreated) {
+        throw new Error(
+          serverError ?? `Could not create an administrator session (HTTP ${response.status}).`
+        );
       }
       await signOut(firebase.auth);
       router.replace("/admin/dashboard");

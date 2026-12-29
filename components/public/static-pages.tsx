@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { AboutSection } from "@/components/site-sections";
-import { ContactSection } from "@/components/public/public-sections";
 import { PublicPageShell } from "@/components/public/public-page-shell";
+import { BrandHeader } from "@/components/sam/BrandHeader";
+import { ContactSection, LuxuryFooter } from "@/components/sam/ContactAndFooter";
+import { DEFAULT_PACKAGES } from "@/components/sam/studio-defaults";
 import { usePublicStudio } from "@/hooks/use-public-studio";
 
 export function AboutPage() {
@@ -21,11 +23,20 @@ export function AboutPage() {
 }
 
 export function ContactPage() {
-  const { settings } = usePublicStudio();
+  const { settings, packages } = usePublicStudio();
+  const activePackages = packages.length > 0 ? packages : DEFAULT_PACKAGES;
 
   return (
-    <PublicPageShell settings={settings}>
-      <ContactSection settings={settings} />
-    </PublicPageShell>
+    <div className="min-h-screen bg-ivory text-charcoal">
+      <BrandHeader studioName={settings.studioName} />
+      <main className="pt-20">
+        <ContactSection
+          settings={settings}
+          packages={activePackages}
+          selectedPackage=""
+        />
+      </main>
+      <LuxuryFooter settings={settings} />
+    </div>
   );
 }

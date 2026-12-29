@@ -27,7 +27,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
             This package could not be found.
           </h1>
           <Link
-            href="/#packages"
+            href="/packages"
             className="mt-8 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-gold-dark"
           >
             <ArrowLeft size={15} /> Back to packages
@@ -50,7 +50,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
       <main className="pb-24 pt-28 sm:pt-36">
         <section className="editorial-container">
           <Link
-            href="/#packages"
+            href="/packages"
             className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-soft-grey transition-colors hover:text-gold-dark"
           >
             <ArrowLeft size={14} /> All packages
