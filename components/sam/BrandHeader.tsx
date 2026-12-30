@@ -67,6 +67,23 @@ export function BrandHeader({ studioName }: { studioName: string }) {
   const [isAtTop, setIsAtTop] = useState(true);
 
   useEffect(() => {
+    if (!mobileOpen) return;
+
+    const root = document.documentElement;
+    const body = document.body;
+    const previousRootOverflow = root.style.overflow;
+    const previousBodyOverflow = body.style.overflow;
+
+    root.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+
+    return () => {
+      root.style.overflow = previousRootOverflow;
+      body.style.overflow = previousBodyOverflow;
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
     let previousScrollY = window.scrollY;
     const onScroll = () => {
       const currentScrollY = window.scrollY;
@@ -147,7 +164,7 @@ export function BrandHeader({ studioName }: { studioName: string }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[90] flex flex-col justify-between bg-charcoal px-8 py-10 text-ivory lg:hidden"
+            className="fixed inset-0 z-[90] flex h-[100dvh] flex-col justify-between overflow-x-hidden overflow-y-auto overscroll-contain bg-charcoal pl-[calc(2rem+env(safe-area-inset-left))] pr-[calc(2rem+env(safe-area-inset-right))] pt-[calc(2.5rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))] text-ivory lg:hidden"
           >
             <div className="flex items-center justify-between">
               <span className="relative h-12 w-44 overflow-hidden bg-charcoal">
@@ -163,7 +180,7 @@ export function BrandHeader({ studioName }: { studioName: string }) {
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close menu"
-                className="inline-flex h-10 w-10 items-center justify-center text-ivory"
+                className="inline-flex h-11 w-11 items-center justify-center text-ivory"
               >
                 <X size={24} strokeWidth={1.5} />
               </button>

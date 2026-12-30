@@ -2,7 +2,6 @@
 
 import { useCallback, useState } from "react";
 import { usePublicStudio } from "@/hooks/use-public-studio";
-import GlowCursor from "@/components/GlowCursor";
 import { BrandHeader, StudioLoader } from "@/components/sam/BrandHeader";
 import { HeroSection } from "@/components/sam/HeroSection";
 import { AboutSection } from "@/components/sam/AboutSection";
@@ -66,21 +65,6 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-ivory text-charcoal">
       <StudioLoader />
-
-      <GlowCursor
-        color="#C5A477"
-        secondaryColor="#9F8054"
-        intensity={0.55}
-        trailWidth={2}
-        linger={0.85}
-        glow={0.55}
-        hotspot={0.45}
-        followSpeed={0.65}
-        clickBurst
-        quality="medium"
-        theme="light"
-        className="pointer-events-none !fixed inset-0 z-30 hidden md:block"
-      />
 
       <BrandHeader studioName={settings.studioName || "SAM STUDIO"} />
 

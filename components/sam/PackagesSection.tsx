@@ -93,9 +93,15 @@ export function PackagesSection({
           </h2>
           <Link
             href="/packages"
-            className="mt-6 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-gold-dark transition-colors hover:text-charcoal"
+            className="group mt-6 inline-flex min-h-11 items-center gap-2 px-3 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-dark"
           >
-            View all packages <span aria-hidden="true">→</span>
+            View all packages
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
+            >
+              →
+            </span>
           </Link>
         </div>
 
